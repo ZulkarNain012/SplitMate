@@ -8,13 +8,8 @@ class DashboardService implements DashboardServiceInterface
 {
     public function getDashboardData(): array
     {
-        $groups = auth()->user()
-            ->groups()
-            ->latest()
-            ->get();
+        $groups = auth()->user()->groups()->latest()->get();
 
-        return [
-            'groups' => $groups
-        ];
+        return ['groups' => $groups];
     }
 }

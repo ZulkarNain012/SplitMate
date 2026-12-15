@@ -9,6 +9,8 @@ use App\Interfaces\DashboardServiceInterface;
 use App\Services\DashboardService;
 use App\Interfaces\GroupServiceInterface;
 use App\Services\GroupService;
+use App\Interfaces\ExpenseServiceInterface;
+use App\Services\ExpenseService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuthServiceInterface::class,AuthService::class);
         $this->app->bind(DashboardServiceInterface::class,DashboardService::class);
         $this->app->bind(GroupServiceInterface::class,GroupService::class);
+        $this->app->bind(ExpenseServiceInterface::class,ExpenseService::class);
     }
 
     /**

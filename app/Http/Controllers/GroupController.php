@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreGroupRequest;
 use App\Interfaces\GroupServiceInterface;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class GroupController extends Controller
 {
@@ -34,5 +36,67 @@ class GroupController extends Controller
             'success' => true,
             'redirect' => route('dashboard')
         ]);
+    }
+
+
+    public function show(int $id)
+    {
+        $group = $this->groupService->getGroupById($id);
+
+        return view('groups.partials.details', compact('group'));
+    }
+
+    public function addMember(Request $request, int $id)
+    {
+        try {
+            $request->validate([
+                'email' => ['required', 'email'],
+            ]);
+
+            $this->groupService->addMember($id,$request->email);
+
+            $request->session()->flash(
+                'success',
+                'Member added successfully!'
+            );
+
+            return response()->json([
+                'success' => true,
+                'redirect' => route('groups.show', $id),
+            ]);
+
+        } catch (ValidationException $e) {
+
+            $request->session()->flash(
+                'error',
+                $e->validator->errors()->first()
+            );
+
+            return response()->json([
+                'success' => false,
+                'redirect' => route('groups.show', $id),
+            ], 422);
+        }
+    }
+
+    public function removeMember(Request $request, int $groupId, int $userId)
+    {
+        try {
+            $this->groupService->removeMember($groupId, $userId);
+
+            $request->session()->flash('success', 'Member removed successfully!');
+
+            return response()->json([
+                'success' => true,
+                'redirect' => route('groups.show', $groupId)
+            ]);
+
+        } catch (ValidationException $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->validator->errors()->first()
+            ], 422);
+        }
     }
 }

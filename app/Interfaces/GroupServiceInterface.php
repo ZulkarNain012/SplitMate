@@ -2,7 +2,11 @@
 
 namespace App\Interfaces;
 
+use App\Interfaces\GroupServiceInterface;
 use App\Models\Group;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 interface GroupServiceInterface
 {
@@ -11,4 +15,8 @@ interface GroupServiceInterface
     public function getUserGroups();
 
     public function getGroupById(int $id): Group;
+
+    public function addMember(int $groupId, string $email): void;
+    
+    public function removeMember(int $groupId, int $userId): void;
 }

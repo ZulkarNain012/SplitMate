@@ -110,3 +110,41 @@ a { text-decoration: none; }
 .footer-links a:hover { color: var(--sm-primary); }
 .footer-bottom { padding-top: 20px; color: var(--sm-text-muted); font-size: 12px; }
 @media (max-width: 767.98px) { .section-space { padding: 55px 0; } .hero-section { padding: 55px 0; } .hero-title { font-size: 42px; } .hero-preview { padding: 14px; } .balance-example { flex-direction: column; } }
+
+/* Group Details Fixed Height Panels */
+.group-details-panel {
+    height: 700px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Group Members Scroll */
+.group-members-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+/* Custom Scrollbar */
+.group-members-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.group-members-list::-webkit-scrollbar-thumb {
+    background: #b5c9aa;
+    border-radius: 10px;
+}
+
+.group-members-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .group-details-panel {
+        height: 600px;
+    }
+}
+

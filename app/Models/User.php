@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Group;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 #[Fillable(['name', 'email', 'password'])]
@@ -38,5 +39,23 @@ class User extends Authenticatable
         return $this->belongsToMany(Group::class)
                     ->withPivot('role')
                     ->withTimestamps();
+    }
+
+    // Expenses paid by this user
+    public function paidExpenses(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'paid_by');
+    }
+
+    // Expenses created by this user
+    public function createdExpenses(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'created_by');
+    }
+
+    // Expense shares of this user
+    public function expenseSplits(): HasMany
+    {
+        return $this->hasMany(ExpenseSplit::class);
     }
 }

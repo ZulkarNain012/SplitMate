@@ -164,36 +164,56 @@
     });
 
 
+      // Register Form
+        // Register Form
+$(document).on('submit', '#registerForm', function (e) {
+    e.preventDefault();
 
-         //Register Form 
-        $(document).on('submit', '#registerForm', function (e) {
-            e.preventDefault();
+    let form = $(this);
 
-            let form = $(this);
+    $.ajax({
+        url: form.attr('action'),
+        type: 'POST',
+        data: form.serialize(),
 
-            $.ajax({
-                url: form.attr('action'),
-                type: 'POST',
-                data: form.serialize(),
+        success: function (response) {
 
-                success: function (response) {
-                    $('#registerMessage').html(
-                        `<div class="alert alert-success">${response.message}</div>`
-                    );
+            if (response.success) {
 
-                    form[0].reset();
-                },
+                // Load Login Partial using AJAX
+                $.ajax({
+                    url: response.redirect,
+                    type: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
 
-                error: function (xhr) {
-                    let message = xhr.responseJSON?.message || 'Something went wrong.';
+                    success: function (html) {
+                        $('#main-content').html(html);
 
-                    $('#registerMessage').html(
-                        `<div class="alert alert-danger">${message}</div>`
-                    );
-                }
-            });
-        });
+                        window.history.pushState({}, '', response.redirect);
 
+                        window.scrollTo(0, 0);
+
+                        // Show Bootstrap Toast
+                        $('#main-content').find('.toast').each(function () {
+                            new bootstrap.Toast(this).show();
+                        });
+                    }
+                });
+            }
+        },
+
+        error: function (xhr) {
+            console.error(xhr.responseJSON);
+
+            let message = xhr.responseJSON?.message
+                || 'Something went wrong.';
+
+            alert(message);
+        }
+    });
+});
 
 
 // Login Form

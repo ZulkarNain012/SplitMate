@@ -21,8 +21,16 @@ class RegisterController extends Controller
 
     public function store(RegisterRequest $request)
     {
-        $user = $this->authService->register($request->validated());
+        $this->authService->register($request->validated());
 
-       return response()->json(['success' => true,'message' => 'Account created successfully!','redirect' => route('home')], 201);
+        $request->session()->flash(
+            'success',
+            'Account created successfully!'
+        );
+
+        return response()->json([
+            'success' => true,
+            'redirect' => route('login')
+        ], 201);
     }
 }
