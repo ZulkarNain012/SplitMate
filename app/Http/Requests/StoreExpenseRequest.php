@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Requests;
@@ -99,5 +98,12 @@ class StoreExpenseRequest extends FormRequest
             'member_ids.required_if' => 'Please select at least one member.',
             'custom_shares.required_if' => 'Please enter member shares.',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'group_id' => $this->route('groupId')
+        ]);
     }
 }

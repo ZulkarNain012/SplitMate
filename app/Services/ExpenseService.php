@@ -141,4 +141,37 @@ class ExpenseService implements ExpenseServiceInterface
 
         return $shares;
     }
+
+    public function deleteExpense(int $groupId, int $expenseId): void
+    {
+        DB::transaction(function () use ($groupId, $expenseId) {
+
+            // Verify group membership
+            $group = auth()->user()
+                ->groups()
+                ->where('groups.id', $groupId)
+                ->firstOrFail();
+
+            // Find expense inside this group
+            $expense = $group->expenses()
+                ->where('id', $expenseId)
+                ->firstOrFail();
+
+            // Only group owner or expense creator can delete
+            if (
+                $group->pivot->role !== 'owner' &&
+                (int) $expense->created_by !== (int) auth()->id()
+            ) {
+                throw ValidationException::withMessages([
+                    'expense' => 'You are not authorized to delete this expense.'
+                ]);
+            }
+
+            // Delete expense splits first
+            $expense->splits()->delete();
+
+            // Delete expense
+            $expense->delete();
+        });
+    }
 }

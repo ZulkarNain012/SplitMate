@@ -38,12 +38,25 @@ class GroupController extends Controller
         ]);
     }
 
-
     public function show(int $id)
     {
         $group = $this->groupService->getGroupById($id);
 
-        return view('groups.partials.details', compact('group'));
+        $expenseSummaries = [];
+
+        foreach ($group->expenses as $expense) {
+            $expenseSummaries[$expense->id] =
+                $this->groupService->getExpenseSummary($expense);
+        }
+
+        // Get group balances
+        $groupBalances = $this->groupService->getGroupBalances($id);
+
+        return view('groups.partials.details', compact(
+            'group',
+            'expenseSummaries',
+            'groupBalances'
+        ));
     }
 
     public function addMember(Request $request, int $id)
@@ -53,7 +66,7 @@ class GroupController extends Controller
                 'email' => ['required', 'email'],
             ]);
 
-            $this->groupService->addMember($id,$request->email);
+            $this->groupService->addMember($id, $request->email);
 
             $request->session()->flash(
                 'success',
@@ -84,11 +97,38 @@ class GroupController extends Controller
         try {
             $this->groupService->removeMember($groupId, $userId);
 
-            $request->session()->flash('success', 'Member removed successfully!');
+            $request->session()->flash(
+                'success',
+                'Member removed successfully!'
+            );
 
             return response()->json([
                 'success' => true,
                 'redirect' => route('groups.show', $groupId)
+            ]);
+
+        } catch (ValidationException $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->validator->errors()->first()
+            ], 422);
+        }
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        try {
+            $this->groupService->deleteGroup($id);
+
+            $request->session()->flash(
+                'success',
+                'Group deleted successfully!'
+            );
+
+            return response()->json([
+                'success' => true,
+                'redirect' => route('dashboard')
             ]);
 
         } catch (ValidationException $e) {

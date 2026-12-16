@@ -58,4 +58,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(ExpenseSplit::class);
     }
+
+    public function paidSettlements(): HasMany
+    {
+        return $this->hasMany(Settlement::class, 'paid_by');
+    }
+
+    public function receivedSettlements(): HasMany
+    {
+        return $this->hasMany(Settlement::class, 'paid_to');
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreExpenseRequest;
 use App\Interfaces\ExpenseServiceInterface;
 use App\Models\Group;
+use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
@@ -47,5 +48,17 @@ class ExpenseController extends Controller
             'message' => 'Expense added successfully!',
             'redirect' => route('groups.show', $groupId)
         ], 201);
+    }
+
+        // Delete Expense
+    public function destroy(int $groupId, int $expenseId)
+    {
+        $this->expenseService->deleteExpense($groupId, $expenseId);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Expense deleted successfully!',
+            'redirect' => route('groups.show', $groupId)
+        ]);
     }
 }

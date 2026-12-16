@@ -11,6 +11,8 @@ use App\Interfaces\GroupServiceInterface;
 use App\Services\GroupService;
 use App\Interfaces\ExpenseServiceInterface;
 use App\Services\ExpenseService;
+use App\Interfaces\SettlementServiceInterface;
+use App\Services\SettlementService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DashboardServiceInterface::class,DashboardService::class);
         $this->app->bind(GroupServiceInterface::class,GroupService::class);
         $this->app->bind(ExpenseServiceInterface::class,ExpenseService::class);
+        $this->app->bind(SettlementServiceInterface::class,SettlementService::class);
     }
 
     /**
