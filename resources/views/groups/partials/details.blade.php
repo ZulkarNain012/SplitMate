@@ -1,11 +1,10 @@
-
 @extends('layouts.app')
 
 @section('title', $group->name . ' - SplitMate')
 
 @section('content')
 
-<div class="container site-container py-5">
+<div class="container site-container py-5" data-current-user-id="{{ \Illuminate\Support\Facades\Auth::id() }}">
 
     {{-- Group Header --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
@@ -23,8 +22,8 @@
         </div>
 
         <a href="{{ route('dashboard') }}"
-           class="btn btn-outline-brand mt-3 mt-md-0"
-           data-ajax="true">
+            class="btn btn-outline-brand mt-3 mt-md-0"
+            data-ajax="true">
 
             <span class="material-symbols-outlined">arrow_back</span>
             Back to Dashboard
@@ -59,21 +58,21 @@
 
                 <div class="group-balance-list">
                     @forelse($groupBalances['debts'] as $debt)
-                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
-                            <div class="small">
-                                <strong>{{ $debt['from'] }}</strong>
-                                <span class="text-muted">needs to pay</span>
-                                <strong>{{ $debt['to'] }}</strong>
-                            </div>
-
-                            <strong class="text-danger text-nowrap">
-                                ₹{{ number_format($debt['amount'], 2) }}
-                            </strong>
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
+                        <div class="small">
+                            <strong>{{ $debt['from'] }}</strong>
+                            <span class="text-muted">needs to pay</span>
+                            <strong>{{ $debt['to'] }}</strong>
                         </div>
+
+                        <strong class="text-danger text-nowrap">
+                            ₹{{ number_format($debt['amount'], 2) }}
+                        </strong>
+                    </div>
                     @empty
-                        <p class="text-success mb-0 small">
-                            Everyone is settled up!
-                        </p>
+                    <p class="text-success mb-0 small">
+                        Everyone is settled up!
+                    </p>
                     @endforelse
                 </div>
 
@@ -85,20 +84,20 @@
     {{-- Group Actions --}}
     <div class="d-flex flex-wrap gap-3 mb-4">
 
-            <button type="button"
-                class="btn btn-dark btn-sm mt-3"
-                data-bs-toggle="modal"
-                data-bs-target="#addExpenseModal">
+        <button type="button"
+            class="btn btn-dark btn-sm mt-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addExpenseModal">
 
             <span class="material-symbols-outlined me-1">add_card</span>
             Add Expense
 
         </button>
 
-            <button type="button"
-                class="btn btn-brand btn-sm mt-3"
-                data-bs-toggle="modal"
-                data-bs-target="#addSettlementModal">
+        <button type="button"
+            class="btn btn-brand btn-sm mt-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addSettlementModal">
 
             <span class="material-symbols-outlined me-1">payments</span>
             Settlement
@@ -129,9 +128,9 @@
                     </div>
 
                     <button type="button"
-                            class="btn btn-outline-brand btn-sm"
-                            data-bs-toggle="modal"
-                            data-bs-target="#addMemberModal">
+                        class="btn btn-outline-brand btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addMemberModal">
 
                         <span class="material-symbols-outlined">person_add</span>
                         Add
@@ -143,28 +142,28 @@
                 {{-- Scrollable Members List --}}
                 <div class="d-flex flex-column group-members-list">
 
-               
-                        @forelse($group->users as $user)
 
-                            <x-member-card :member="$user" :group="$group" />
+                    @forelse($group->users as $user)
 
-                        @empty
+                    <x-member-card :member="$user" :group="$group" />
 
-                            <div class="text-center py-5">
+                    @empty
 
-                                <span class="material-symbols-outlined display-4 muted">
-                                    groups
-                                </span>
+                    <div class="text-center py-5">
 
-                                <h5 class="mt-3">No Members Yet</h5>
+                        <span class="material-symbols-outlined display-4 muted">
+                            groups
+                        </span>
 
-                                <p class="muted mb-0">
-                                    Invite members to your group.
-                                </p>
+                        <h5 class="mt-3">No Members Yet</h5>
 
-                            </div>
+                        <p class="muted mb-0">
+                            Invite members to your group.
+                        </p>
 
-                        @endforelse
+                    </div>
+
+                    @endforelse
 
 
                 </div>
@@ -176,7 +175,7 @@
         {{-- Right: Group Activities --}}
         <div class="col-lg-7">
 
-       
+
 
 
             <div class="preview-card p-4 group-details-panel">
@@ -201,211 +200,212 @@
                 </div>
 
                 {{-- Expenses --}}
-             
 
-            {{-- GROUP ACTIVITIES --}}
-            <div class="overview-scroll expense-list-scroll">
 
-                @php
+                {{-- GROUP ACTIVITIES --}}
+                <div class="overview-scroll expense-list-scroll">
+
+                    @php
                     $activities = $group->expenses
-                        ->concat($group->settlements)
-                        ->sortByDesc('created_at');
-                @endphp
+                    ->concat($group->settlements)
+                    ->sortByDesc('created_at');
+                    @endphp
 
-                @forelse($activities as $activity)
+                    @forelse($activities as $activity)
 
                     @if($activity instanceof \App\Models\Expense)
 
-                        {{-- EXPENSE ROW --}}
-                        <div class="activity-item">
+                    {{-- EXPENSE ROW --}}
+                    <div class="activity-item">
 
-                                @php
-                                    $summary = $expenseSummaries[$activity->id];
-                                @endphp
+                        @php
+                        $summary = $expenseSummaries[$activity->id];
+                        @endphp
 
-                            <div class="activity-row-wrap">
+                        <div class="activity-row-wrap">
 
-                                <button type="button"
-                                        class="activity-row"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#expenseDetails{{ $activity->id }}"
-                                        aria-expanded="false">
+                            <button type="button"
+                                class="activity-row"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#expenseDetails{{ $activity->id }}"
+                                aria-expanded="false">
 
-                                    {{-- DATE --}}
-                                    <div class="activity-date">
-                                        <span>{{ strtoupper($activity->expense_date->format('M')) }}</span>
-                                        <strong>{{ $activity->expense_date->format('d') }}</strong>
+                                {{-- DATE --}}
+                                <div class="activity-date">
+                                    <span>{{ strtoupper($activity->expense_date->format('M')) }}</span>
+                                    <strong>{{ $activity->expense_date->format('d') }}</strong>
+                                </div>
+
+                                {{-- TITLE --}}
+                                <div class="activity-title">
+                                    <strong>{{ $activity->title }}</strong>
+                                </div>
+
+                                {{-- AMOUNT --}}
+                                <div class="activity-amount">
+
+                                    @if($summary['is_payer'])
+                                    <div class="amount-info">
+                                        <small>You paid</small>
+                                        <strong>₹{{ number_format((float) $activity->amount, 2) }}</strong>
                                     </div>
 
-                                    {{-- TITLE --}}
-                                    <div class="activity-title">
-                                        <strong>{{ $activity->title }}</strong>
+                                    @if($summary['other_members_share'] > 0)
+                                    <div class="amount-info">
+                                        <small class="text-success">You lent</small>
+                                        <strong class="text-success">
+                                            ₹{{ number_format($summary['other_members_share'], 2) }}
+                                        </strong>
+                                    </div>
+                                    @endif
+                                    @else
+                                    <div class="amount-info">
+                                        <small>Paid by {{ $activity->payer->name }}</small>
+                                        <strong>₹{{ number_format((float) $activity->amount, 2) }}</strong>
                                     </div>
 
-                                    {{-- AMOUNT --}}
-                                    <div class="activity-amount">
-
-                                        @if($summary['is_payer'])
-                                            <div class="amount-info">
-                                                <small>You paid</small>
-                                                <strong>₹{{ number_format((float) $activity->amount, 2) }}</strong>
-                                            </div>
-
-                                            @if($summary['other_members_share'] > 0)
-                                                <div class="amount-info">
-                                                    <small class="text-success">You lent</small>
-                                                    <strong class="text-success">
-                                                        ₹{{ number_format($summary['other_members_share'], 2) }}
-                                                    </strong>
-                                                </div>
-                                            @endif
-                                        @else
-                                            <div class="amount-info">
-                                                <small>Paid by {{ $activity->payer->name }}</small>
-                                                <strong>₹{{ number_format((float) $activity->amount, 2) }}</strong>
-                                            </div>
-
-                                            @if($summary['my_share'] > 0)
-                                                <div class="amount-info">
-                                                    <small class="text-danger">You borrowed</small>
-                                                    <strong class="text-danger">
-                                                        ₹{{ number_format($summary['my_share'], 2) }}
-                                                    </strong>
-                                                </div>
-                                            @endif
-                                        @endif
-
+                                    @if($summary['my_share'] > 0)
+                                    <div class="amount-info">
+                                        <small class="text-danger">You borrowed</small>
+                                        <strong class="text-danger">
+                                            ₹{{ number_format($summary['my_share'], 2) }}
+                                        </strong>
                                     </div>
+                                    @endif
+                                    @endif
 
-                                </button>
+                                </div>
 
-                                {{-- DELETE EXPENSE --}}
-                                <button type="button"
-                                        class="activity-delete-icon delete-activity-btn"
-                                        data-url="{{ route('expenses.destroy', [
+                            </button>
+
+                            {{-- DELETE EXPENSE --}}
+                            <button type="button"
+                                class="activity-delete-icon delete-activity-btn"
+                                data-url="{{ route('expenses.destroy', [
                                             'groupId' => $group->id,
                                             'expenseId' => $activity->id
                                         ]) }}"
-                                        data-activity-type="expense"
-                                        title="Delete Expense"
-                                        aria-label="Delete Expense">
-                                    <span class="material-symbols-outlined">delete</span>
-                                </button>
+                                data-activity-type="expense"
+                                title="Delete Expense"
+                                aria-label="Delete Expense">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
 
-                            </div>
+                        </div>
 
-                            {{-- EXPENSE DETAILS --}}
-                            <div class="collapse" id="expenseDetails{{ $activity->id }}">
+                        {{-- EXPENSE DETAILS --}}
+                        <div class="collapse" id="expenseDetails{{ $activity->id }}">
 
-                                <div class="activity-details">
+                            <div class="activity-details">
 
-                                    <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
 
-                                        <div>
-                                            <h6 class="fw-bold mb-1">
-                                                {{ $activity->title }}
-                                            </h6>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            {{ $activity->title }}
+                                        </h6>
 
-                                            <small class="text-muted">
-                                                Added on {{ $activity->created_at->format('d M Y') }}
-                                            </small>
+                                        <small class="text-muted">
+                                            Added on {{ $activity->created_at->format('d M Y') }}
+                                        </small>
+                                    </div>
+
+                                    <strong class="fs-5">
+                                        ₹{{ number_format((float) $activity->amount, 2) }}
+                                    </strong>
+
+                                </div>
+
+                                <div class="small text-muted mb-2">
+                                    Paid by {{ $activity->payer->name }}
+                                </div>
+
+                                @if($activity->description)
+                                <p class="small mb-2">
+                                    {{ $activity->description }}
+                                </p>
+                                @endif
+
+
+                                {{-- MEMBER-WISE SPLIT DETAILS --}}
+                                <div class="mt-3">
+
+                                    <h6 class="fw-bold mb-3">
+                                        Split details
+                                    </h6>
+
+                                    @forelse($activity->splits as $split)
+
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+
+                                        {{-- Member Name --}}
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            <div class="rounded-circle bg-success-subtle text-success
+                            d-flex align-items-center justify-content-center"
+                                                style="width: 34px; height: 34px; font-weight: 600;">
+
+                                                {{ strtoupper(substr($split->user->name, 0, 1)) }}
+
+                                            </div>
+
+                                            <div>
+                                                <div class="fw-semibold small">
+                                                    {{ $split->user->name }}
+
+                                                    @if($split->user_id === $activity->paid_by)
+                                                    <span class="text-muted fw-normal">(Paid)</span>
+                                                    @endif
+                                                </div>
+                                                @if((int) $split->user_id === (int) $activity->paid_by)
+
+                                                <small class="text-success">
+                                                    Paid ₹{{ number_format((float) $activity->amount, 2) }}
+                                                    · Own share ₹{{ number_format((float) $split->share_amount, 2) }}
+                                                </small>
+
+                                                @else
+                                                <small class="text-danger">
+                                                    Owes ₹{{ number_format((float) $split->share_amount, 2) }}
+                                                </small>
+                                                @endif
+                                            </div>
+
                                         </div>
 
-                                        <strong class="fs-5">
-                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        {{-- Share Amount --}}
+                                        <strong class="small">
+                                            ₹{{ number_format((float) $split->share_amount, 2) }}
                                         </strong>
 
                                     </div>
 
-                                    <div class="small text-muted mb-2">
-                                        Paid by {{ $activity->payer->name }}
-                                    </div>
+                                    @empty
 
-                                    @if($activity->description)
-                                        <p class="small mb-2">
-                                            {{ $activity->description }}
-                                        </p>
-                                    @endif
+                                    <p class="text-muted small mb-0">
+                                        No split details available.
+                                    </p>
 
-                                   
-{{-- MEMBER-WISE SPLIT DETAILS --}}
-<div class="mt-3">
-
-    <h6 class="fw-bold mb-3">
-        Split details
-    </h6>
-
-    @forelse($activity->splits as $split)
-
-        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-
-            {{-- Member Name --}}
-            <div class="d-flex align-items-center gap-2">
-
-                <div class="rounded-circle bg-success-subtle text-success
-                            d-flex align-items-center justify-content-center"
-                     style="width: 34px; height: 34px; font-weight: 600;">
-
-                    {{ strtoupper(substr($split->user->name, 0, 1)) }}
-
-                </div>
-
-                <div>
-                    <div class="fw-semibold small">
-                        {{ $split->user->name }}
-
-                        @if($split->user_id === $activity->paid_by)
-                            <span class="text-muted fw-normal">(Paid)</span>
-                        @endif
-                    </div>
-                        @if((int) $split->user_id === (int) $activity->paid_by)
-
-                            <small class="text-success">
-                                Paid ₹{{ number_format((float) $activity->amount, 2) }}
-                                · Own share ₹{{ number_format((float) $split->share_amount, 2) }}
-                            </small>
-
-                          @else
-                            <small class="text-danger">
-                                Owes ₹{{ number_format((float) $split->share_amount, 2) }}
-                            </small>
-                         @endif
-                    </div>
-
-            </div>
-
-            {{-- Share Amount --}}
-            <strong class="small">
-                ₹{{ number_format((float) $split->share_amount, 2) }}
-            </strong>
-
-        </div>
-
-    @empty
-
-        <p class="text-muted small mb-0">
-            No split details available.
-        </p>
-
-    @endforelse
-
-</div>
-
+                                    @endforelse
 
                                 </div>
+
 
                             </div>
 
                         </div>
 
+                    </div>
+
                     @else
 
-                        {{-- SETTLEMENT ROW --}}
-                        <div class="activity-item">
+                    {{-- SETTLEMENT ROW --}}
+                    <div class="activity-item">
 
-                            <div class="activity-row-wrap">
+                        <div class="activity-row-wrap">
 
-                                <div class="activity-row settlement-activity-row">
+                            {{-- SETTLEMENT CONTENT --}}
+                            <div class="activity-row settlement-activity-row">
 
                                 {{-- DATE --}}
                                 <div class="activity-date">
@@ -424,323 +424,325 @@
                                 {{-- AMOUNT --}}
                                 <div class="activity-amount">
 
-                                    @if($summary['is_payer'])
+                                    @if((int) $activity->paid_by === (int) auth()->id())
 
-                                        <div class="amount-info">
-                                            <small>You paid</small>
-                                            <strong>
-                                                ₹{{ number_format((float) $activity->amount, 2) }}
-                                            </strong>
-                                        </div>
+                                    <div class="amount-info">
+                                        <small>You paid</small>
+                                        <strong>
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
 
-                                        @if($summary['other_members_share'] > 0)
-                                            <div class="amount-info">
-                                                <small class="text-success">You lent</small>
-                                                <strong class="text-success">
-                                                    ₹{{ number_format($summary['other_members_share'], 2) }}
-                                                </strong>
-                                            </div>
-                                        @endif
+                                    @elseif((int) $activity->paid_to === (int) auth()->id())
+
+                                    <div class="amount-info">
+                                        <small class="text-success">You received</small>
+                                        <strong class="text-success">
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
 
                                     @else
 
-                                        <div class="amount-info">
-                                            <small>Paid by {{ $activity->payer->name }}</small>
-                                            <strong>
-                                                ₹{{ number_format((float) $activity->amount, 2) }}
-                                            </strong>
-                                        </div>
-
-                                        @if($summary['my_share'] > 0)
-                                            <div class="amount-info">
-                                                <small class="text-danger">You borrowed</small>
-                                                <strong class="text-danger">
-                                                    ₹{{ number_format($summary['my_share'], 2) }}
-                                                </strong>
-                                            </div>
-                                        @endif
+                                    <div class="amount-info">
+                                        <small>Paid by {{ $activity->payer->name }}</small>
+                                        <strong>
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
 
                                     @endif
 
                                 </div>
 
-                                <button type="button"
-                                        class="activity-delete-icon delete-activity-btn"
-                                        data-url="{{ route('settlements.destroy', [
-                                            'groupId' => $group->id,
-                                            'settlementId' => $activity->id
-                                        ]) }}"
-                                        data-activity-type="settlement"
-                                        title="Delete Settlement"
-                                        aria-label="Delete Settlement">
-                                    <span class="material-symbols-outlined">delete</span>
-                                </button>
-
                             </div>
 
+                            {{-- DELETE SETTLEMENT --}}
+                            <button type="button"
+                                class="activity-delete-icon delete-activity-btn"
+                                data-url="{{ route('settlements.destroy', [
+                                        'groupId' => $group->id,
+                                        'settlementId' => $activity->id
+                                    ]) }}"
+                                data-activity-type="settlement"
+                                title="Delete Settlement"
+                                aria-label="Delete Settlement">
+
+                                <span class="material-symbols-outlined">delete</span>
+
+                            </button>
+
                         </div>
+
+                    </div>
+
+
 
                     @endif
 
-                @empty
+                    @empty
 
                     <div class="text-center py-5">
-                        <p class="muted mb-0">No activities recorded yet.</p>
+                        <p class="muted mb-0">
+                            No activities recorded yet.
+                        </p>
                     </div>
 
-                @endforelse
+                    @endforelse
+
+                </div> {{-- Close overview-scroll --}}
+
+
+
+
 
             </div>
 
-
-
         </div>
 
-    </div>
+        {{-- Add Member Modal --}}
+        <div class="modal fade" id="addMemberModal" tabindex="-1"
+            aria-labelledby="addMemberModalLabel" aria-hidden="true">
 
-    {{-- Add Member Modal --}}
-    <div class="modal fade" id="addMemberModal" tabindex="-1"
-         aria-labelledby="addMemberModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
 
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
+                    <div class="modal-header">
 
-                <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="addMemberModalLabel">
+                            Add Group Member
+                        </h5>
 
-                    <h5 class="modal-title fw-bold" id="addMemberModalLabel">
-                        Add Group Member
-                    </h5>
-
-                    <button type="button"
+                        <button type="button"
                             class="btn-close"
                             data-bs-dismiss="modal">
-                    </button>
-
-                </div>
-
-                <div class="modal-body">
-
-                    <form id="addMemberForm"
-                          action="{{ route('groups.members.store', $group->id) }}"
-                          method="POST">
-
-                        @csrf
-
-                        <div class="mb-3">
-
-                            <label for="memberEmail" class="form-label">
-                                Registered User Email
-                            </label>
-
-                            <input type="email"
-                                   class="form-control"
-                                   id="memberEmail"
-                                   name="email"
-                                   placeholder="Enter user's email address"
-                                   required>
-
-                        </div>
-
-                        <button type="submit" class="btn btn-brand w-100">
-                            Add Member
                         </button>
 
-                    </form>
+                    </div>
 
-                </div>
+                    <div class="modal-body">
 
-            </div>
-        </div>
-
-    </div>
-
-
-    {{-- Add Expense Modal --}}
-
-    {{-- Add Expense Modal --}}
-    <div class="modal fade" id="addExpenseModal" tabindex="-1"
-        aria-hidden="true">
-
-        <div class="modal-dialog modal-dialog-centered modal-xl expense-modal-dialog">
-
-            <div class="modal-content expense-modal-content">
-
-                <div class="expense-modal-layout">
-
-                    {{-- MAIN EXPENSE PANEL --}}
-                    <div class="expense-main-panel">
-
-                        <div class="expense-modal-header">
-                            <h5 class="mb-0 fw-bold">Add an expense</h5>
-
-                            <button type="button" class="btn-close"
-                                    data-bs-dismiss="modal"></button>
-                        </div>
-
-                        <form id="addExpenseForm"
-                            action="{{ route('expenses.store', $group->id) }}"
+                        <form id="addMemberForm"
+                            action="{{ route('groups.members.store', $group->id) }}"
                             method="POST">
 
                             @csrf
 
-                            <input type="hidden" name="split_type"
-                                id="expenseSplitType" value="equal">
+                            <div class="mb-3">
 
-                            <input type="hidden" name="paid_by"
-                                id="expensePaidBy"
-                                value="{{ auth()->id() }}">
+                                <label for="memberEmail" class="form-label">
+                                    Registered User Email
+                                </label>
 
-                            <div class="expense-form-body">
-
-                                {{-- Description and Amount --}}
-                                <div class="expense-description-area">
-
-                                    <div class="expense-receipt-icon">
-                                        <span class="material-symbols-outlined">
-                                            receipt_long
-                                        </span>
-                                    </div>
-
-                                    <div class="expense-input-area">
-
-                                        <input type="text"
-                                            name="title"
-                                            class="expense-title-input"
-                                            placeholder="Enter a description"
-                                            required>
-
-                                        <div class="expense-amount-wrapper">
-                                            <span>₹</span>
-
-                                            <input type="number"
-                                                name="amount"
-                                                id="expenseAmount"
-                                                placeholder="0.00"
-                                                min="0.01"
-                                                step="0.01"
-                                                required>
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                                {{-- Payer and Split Summary --}}
-                                <div class="expense-summary">
-
-                                    Paid by
-
-                                    <button type="button"
-                                            class="expense-inline-select"
-                                            id="openPayerPanel">
-
-                                        {{ auth()->user()->name }}
-                                        <span class="material-symbols-outlined">
-                                            arrow_drop_down
-                                        </span>
-
-                                    </button>
-
-                                    and split
-
-                                    <button type="button"
-                                            class="expense-inline-select"
-                                            id="openSplitPanel">
-
-                                        Equally
-                                        <span class="material-symbols-outlined">
-                                            arrow_drop_down
-                                        </span>
-
-                                    </button>
-
-                                    <div class="expense-per-person" id="expensePerPerson">
-                                        (₹0.00/person)
-                                    </div>
-
-                                </div>
-
-                                {{-- Date and Notes --}}
-                                <div class="expense-extra-fields">
-
-                                    <div class="expense-date-chip">
-                                        <span class="material-symbols-outlined">calendar_month</span>
-
-                                        <input type="date"
-                                            name="expense_date"
-                                            value="{{ now()->format('Y-m-d') }}"
-                                            required>
-                                    </div>
-
-                                    <button type="button"
-                                            class="expense-notes-button"
-                                            id="toggleExpenseNotes">
-
-                                        <span class="material-symbols-outlined">notes</span>
-                                        Add notes
-                                    </button>
-
-                                </div>
-
-                                <div id="expenseNotesArea" class="d-none mt-3">
-                                    <textarea name="description"
-                                            class="form-control"
-                                            rows="2"
-                                            placeholder="Add expense notes..."></textarea>
-                                </div>
+                                <input type="email"
+                                    class="form-control"
+                                    id="memberEmail"
+                                    name="email"
+                                    placeholder="Enter user's email address"
+                                    required>
 
                             </div>
 
-                            {{-- Footer --}}
-                            <div class="expense-modal-footer">
-
-                                <button type="button"
-                                        class="btn btn-light"
-                                        data-bs-dismiss="modal">
-                                    Cancel
-                                </button>
-
-                                <button type="submit"
-                                        class="btn btn-brand"
-                                        id="saveExpenseBtn">
-                                    Save
-                                </button>
-
-                            </div>
+                            <button type="submit" class="btn btn-brand w-100">
+                                Add Member
+                            </button>
 
                         </form>
 
                     </div>
 
+                </div>
+            </div>
 
-                    {{-- RIGHT SIDE SELECTION PANEL --}}
-                    <div class="expense-side-panel d-none"
-                        id="expenseSidePanel">
+        </div>
 
-                        <div class="expense-modal-header">
 
-                            <h5 class="mb-0 fw-bold"
-                                id="expenseSidePanelTitle">
-                                Choose payer
-                            </h5>
+        {{-- Add Expense Modal --}}
 
-                            <button type="button"
-                                    class="btn-close"
-                                    id="closeExpenseSidePanel">
-                            </button>
+        {{-- Add Expense Modal --}}
+        <div class="modal fade" id="addExpenseModal" tabindex="-1"
+            aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered modal-xl expense-modal-dialog">
+
+                <div class="modal-content expense-modal-content">
+
+                    <div class="expense-modal-layout">
+
+                        {{-- MAIN EXPENSE PANEL --}}
+                        <div class="expense-main-panel">
+
+                            <div class="expense-modal-header">
+                                <h5 class="mb-0 fw-bold">Add an expense</h5>
+
+                                <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+
+                            <form id="addExpenseForm"
+                                action="{{ route('expenses.store', $group->id) }}"
+                                method="POST">
+
+                                @csrf
+
+                                <input type="hidden" name="split_type"
+                                    id="expenseSplitType" value="equal">
+
+                                <input type="hidden" name="paid_by"
+                                    id="expensePaidBy"
+                                    value="{{ auth()->id() }}">
+
+                                <div class="expense-form-body">
+
+                                    {{-- Description and Amount --}}
+                                    <div class="expense-description-area">
+
+                                        <div class="expense-receipt-icon">
+                                            <span class="material-symbols-outlined">
+                                                receipt_long
+                                            </span>
+                                        </div>
+
+                                        <div class="expense-input-area">
+
+                                            <input type="text"
+                                                name="title"
+                                                class="expense-title-input"
+                                                placeholder="Enter a description"
+                                                required>
+
+                                            <div class="expense-amount-wrapper">
+                                                <span>₹</span>
+
+                                                <input type="number"
+                                                    name="amount"
+                                                    id="expenseAmount"
+                                                    placeholder="0.00"
+                                                    min="0.01"
+                                                    step="0.01"
+                                                    required>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Payer and Split Summary --}}
+                                    <div class="expense-summary">
+
+                                        Paid by
+
+                                        <button type="button"
+                                            class="expense-inline-select"
+                                            id="openPayerPanel">
+
+                                            {{ auth()->user()->name }}
+                                            <span class="material-symbols-outlined">
+                                                arrow_drop_down
+                                            </span>
+
+                                        </button>
+
+                                        and split
+
+                                        <button type="button"
+                                            class="expense-inline-select"
+                                            id="openSplitPanel">
+
+                                            Equally
+                                            <span class="material-symbols-outlined">
+                                                arrow_drop_down
+                                            </span>
+
+                                        </button>
+
+                                        <div class="expense-per-person" id="expensePerPerson">
+                                            (₹0.00/person)
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Date and Notes --}}
+                                    <div class="expense-extra-fields">
+
+                                        <div class="expense-date-chip">
+                                            <span class="material-symbols-outlined">calendar_month</span>
+
+                                            <input type="date"
+                                                name="expense_date"
+                                                value="{{ now()->format('Y-m-d') }}"
+                                                required>
+                                        </div>
+
+                                        <button type="button"
+                                            class="expense-notes-button"
+                                            id="toggleExpenseNotes">
+
+                                            <span class="material-symbols-outlined">notes</span>
+                                            Add notes
+                                        </button>
+
+                                    </div>
+
+                                    <div id="expenseNotesArea" class="d-none mt-3">
+                                        <textarea name="description"
+                                            class="form-control"
+                                            rows="2"
+                                            placeholder="Add expense notes..."></textarea>
+                                    </div>
+
+                                </div>
+
+                                {{-- Footer --}}
+                                <div class="expense-modal-footer">
+
+                                    <button type="button"
+                                        class="btn btn-light"
+                                        data-bs-dismiss="modal">
+                                        Cancel
+                                    </button>
+
+                                    <button type="submit"
+                                        class="btn btn-brand"
+                                        id="saveExpenseBtn">
+                                        Save
+                                    </button>
+
+                                </div>
+
+                            </form>
 
                         </div>
 
 
-                        {{-- PAYER OPTIONS --}}
-                        <div id="payerOptions">
+                        {{-- RIGHT SIDE SELECTION PANEL --}}
+                        <div class="expense-side-panel d-none"
+                            id="expenseSidePanel">
 
-                            @foreach($group->users as $user)
+                            <div class="expense-modal-header">
+
+                                <h5 class="mb-0 fw-bold"
+                                    id="expenseSidePanelTitle">
+                                    Choose payer
+                                </h5>
 
                                 <button type="button"
-                                        class="expense-option payer-option {{ $user->id === auth()->id() ? 'active' : '' }}"
-                                        data-user-id="{{ $user->id }}"
-                                        data-user-name="{{ $user->name }}">
+                                    class="btn-close"
+                                    id="closeExpenseSidePanel">
+                                </button>
+
+                            </div>
+
+
+                            {{-- PAYER OPTIONS --}}
+                            <div id="payerOptions">
+
+                                @foreach($group->users as $user)
+
+                                <button type="button"
+                                    class="expense-option payer-option {{ $user->id === auth()->id() ? 'active' : '' }}"
+                                    data-user-id="{{ $user->id }}"
+                                    data-user-name="{{ $user->name }}">
 
                                     <span class="expense-avatar">
                                         {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -750,7 +752,7 @@
                                         {{ $user->name }}
 
                                         @if($user->id === auth()->id())
-                                            <small class="d-block muted">You</small>
+                                        <small class="d-block muted">You</small>
                                         @endif
                                     </span>
 
@@ -760,35 +762,35 @@
 
                                 </button>
 
-                            @endforeach
-
-                        </div>
-
-
-                        {{-- SPLIT OPTIONS --}}
-                        <div id="splitOptions" class="d-none">
-
-                            <div class="expense-split-tabs">
-
-                                <button type="button"
-                                        class="active"
-                                        data-split="equal">
-                                    Equal
-                                </button>
-
-                                <button type="button"
-                                        data-split="custom">
-                                    Unequally
-                                </button>
+                                @endforeach
 
                             </div>
 
-                            {{-- Equal Split --}}
-                            <div id="equalMembersSection">
 
-                                <h6 class="fw-bold mb-3">Split equally</h6>
+                            {{-- SPLIT OPTIONS --}}
+                            <div id="splitOptions" class="d-none">
 
-                                @foreach($group->users as $user)
+                                <div class="expense-split-tabs">
+
+                                    <button type="button"
+                                        class="active"
+                                        data-split="equal">
+                                        Equal
+                                    </button>
+
+                                    <button type="button"
+                                        data-split="custom">
+                                        Unequally
+                                    </button>
+
+                                </div>
+
+                                {{-- Equal Split --}}
+                                <div id="equalMembersSection">
+
+                                    <h6 class="fw-bold mb-3">Split equally</h6>
+
+                                    @foreach($group->users as $user)
 
                                     <label class="expense-member-option">
 
@@ -813,16 +815,16 @@
 
                                     </label>
 
-                                @endforeach
+                                    @endforeach
 
-                            </div>
+                                </div>
 
-                            {{-- Custom Split --}}
-                            <div id="customMembersSection" class="d-none">
+                                {{-- Custom Split --}}
+                                <div id="customMembersSection" class="d-none">
 
-                                <h6 class="fw-bold mb-3">Enter individual shares</h6>
+                                    <h6 class="fw-bold mb-3">Enter individual shares</h6>
 
-                                @foreach($group->users as $user)
+                                    @foreach($group->users as $user)
 
                                     <div class="expense-custom-member">
 
@@ -849,10 +851,12 @@
 
                                     </div>
 
-                                @endforeach
+                                    @endforeach
 
-                                <div class="expense-custom-total mt-3">
-                                    Total: <strong id="customShareTotal">₹0.00</strong>
+                                    <div class="expense-custom-total mt-3">
+                                        Total: <strong id="customShareTotal">₹0.00</strong>
+                                    </div>
+
                                 </div>
 
                             </div>
@@ -867,231 +871,233 @@
 
         </div>
 
-    </div>
 
-          
-          
 
-{{-- SETTLEMENT MODAL --}}
-<div class="modal fade" id="addSettlementModal" tabindex="-1" aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+        {{-- SETTLEMENT MODAL --}}
+        <div class="modal fade" id="addSettlementModal" tabindex="-1" aria-hidden="true">
 
-        <div class="modal-content border-0 rounded-3 shadow overflow-hidden">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
 
-            <div class="row g-0">
+                <div class="modal-content border-0 rounded-3 shadow overflow-hidden">
 
-                {{-- MAIN PANEL --}}
-                <div class="col-12" id="settlementMainPanel">
+                    <div class="row g-0">
 
-                    {{-- HEADER --}}
-                    <div class="d-flex justify-content-between align-items-center px-3 py-3 bg-success text-white">
+                        {{-- MAIN PANEL --}}
+                        <div class="col-12" id="settlementMainPanel">
 
-                        <h5 class="mb-0 fw-bold">Settle up</h5>
+                            {{-- HEADER --}}
+                            <div class="d-flex justify-content-between align-items-center px-3 py-3 bg-success text-white">
 
-                        <button type="button"
-                                class="btn-close btn-close-white"
-                                data-bs-dismiss="modal">
-                        </button>
-
-                    </div>
-
-                  <form id="addSettlementForm"action="{{ route('settlements.store', $group->id) }}"method="POST">
-
-                        @csrf
-
-                        <input type="hidden"
-                               name="paid_by"
-                               id="settlementPaidBy"
-                               value="{{ auth()->id() }}">
-
-                        <input type="hidden"
-                               name="paid_to"
-                               id="settlementPaidTo">
-
-                        <input type="hidden"
-                               name="group_id"
-                               value="{{ $group->id }}">
-
-                        <div class="p-4">
-
-                            {{-- PAYER AND RECIPIENT SELECTION --}}
-                            <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+                                <h5 class="mb-0 fw-bold">Settle up</h5>
 
                                 <button type="button"
-                                        id="openSettlementPayer"
-                                        class="btn btn-light border rounded-pill px-4 py-2">
-
-                                    <span class="material-symbols-outlined align-middle me-1">
-                                        person
-                                    </span>
-
-                                    <span id="settlementPayerName">You</span>
-
-                                </button>
-
-                                <span class="material-symbols-outlined fs-3 text-success">
-                                    arrow_forward
-                                </span>
-
-                                <button type="button"
-                                        id="openSettlementRecipient"
-                                        class="btn btn-light border rounded-pill px-4 py-2">
-
-                                    <span class="material-symbols-outlined align-middle me-1">
-                                        person
-                                    </span>
-
-                                    <span id="settlementRecipientName">
-                                        Choose recipient
-                                    </span>
-
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal">
                                 </button>
 
                             </div>
 
-                            {{-- PAYMENT SUMMARY --}}
-                            <div class="text-center mb-3">
+                            <form id="addSettlementForm" action="{{ route('settlements.store', $group->id) }}" method="POST">
 
-                                <span class="text-muted">Payment between group members</span>
+                                @csrf
 
-                            </div>
+                                <input type="hidden"
+                                    name="paid_by"
+                                    id="settlementPaidBy"
+                                    value="{{ auth()->id() }}">
 
-                            {{-- AMOUNT --}}
-                            <div class="d-flex justify-content-center align-items-center gap-2 mb-4">
+                                <input type="hidden"
+                                    name="paid_to"
+                                    id="settlementPaidTo">
 
-                                <span class="fs-3">₹</span>
+                                <input type="hidden"
+                                    name="group_id"
+                                    value="{{ $group->id }}">
 
-                                <input type="number"
-                                       name="amount"
-                                       id="settlementAmount"
-                                       class="form-control border-0 border-bottom rounded-0 text-center fs-2 fw-bold"
-                                       style="max-width:180px;"
-                                       placeholder="0.00"
-                                       min="0.01"
-                                       step="0.01"
-                                       required>
+                                <div class="p-4">
 
-                            </div>
+                                    {{-- PAYER AND RECIPIENT SELECTION --}}
+                                    <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
 
-                            {{-- DATE AND NOTES --}}
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                        <button type="button"
+                                            id="openSettlementPayer"
+                                            class="btn btn-light border rounded-pill px-4 py-2">
 
-                                <div class="input-group rounded-pill border overflow-hidden w-auto">
+                                            <span class="material-symbols-outlined align-middle me-1">
+                                                person
+                                            </span>
 
-                                    <span class="input-group-text bg-light border-0">
-                                        <span class="material-symbols-outlined">
-                                            calendar_month
+                                            <span id="settlementPayerName">You</span>
+
+                                        </button>
+
+                                        <span class="material-symbols-outlined fs-3 text-success">
+                                            arrow_forward
                                         </span>
-                                    </span>
 
-                                    <input type="date"
-                                           name="settlement_date"
-                                           class="form-control bg-light border-0"
-                                           value="{{ now()->format('Y-m-d') }}"
-                                           required>
+                                        <button type="button"
+                                            id="openSettlementRecipient"
+                                            class="btn btn-light border rounded-pill px-4 py-2">
+
+                                            <span class="material-symbols-outlined align-middle me-1">
+                                                person
+                                            </span>
+
+                                            <span id="settlementRecipientName">
+                                                Choose recipient
+                                            </span>
+
+                                        </button>
+
+                                    </div>
+
+                                    {{-- PAYMENT SUMMARY --}}
+                                    <div class="text-center mb-3">
+
+                                        <span class="text-muted">Payment between group members</span>
+
+                                    </div>
+
+                                    {{-- AMOUNT --}}
+                                    <div class="d-flex justify-content-center align-items-center gap-2 mb-4">
+
+                                        <span class="fs-3">₹</span>
+
+                                        <input type="number"
+                                            name="amount"
+                                            id="settlementAmount"
+                                            class="form-control border-0 border-bottom rounded-0 text-center fs-2 fw-bold"
+                                            style="max-width:180px;"
+                                            placeholder="0.00"
+                                            min="0.01"
+                                            step="0.01"
+                                            required>
+
+                                    </div>
+
+                                    {{-- DATE AND NOTES --}}
+                                    <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                                        <div class="input-group rounded-pill border overflow-hidden w-auto">
+
+                                            <span class="input-group-text bg-light border-0">
+                                                <span class="material-symbols-outlined">
+                                                    calendar_month
+                                                </span>
+                                            </span>
+
+                                            <input type="date"
+                                                name="settlement_date"
+                                                class="form-control bg-light border-0"
+                                                value="{{ now()->format('Y-m-d') }}"
+                                                required>
+
+                                        </div>
+
+                                        <button type="button"
+                                            class="btn btn-light border rounded-pill"
+                                            id="toggleSettlementNotes">
+
+                                            <span class="material-symbols-outlined align-middle">
+                                                notes
+                                            </span>
+
+                                            Add notes
+
+                                        </button>
+
+                                    </div>
+
+                                    {{-- NOTES --}}
+                                    <div id="settlementNotesArea" class="d-none mt-3">
+
+                                        <textarea name="notes"
+                                            class="form-control"
+                                            rows="2"
+                                            placeholder="Add settlement notes..."></textarea>
+
+                                    </div>
+
+                                    {{-- GROUP --}}
+                                    <div class="text-center mt-4">
+
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+
+                                            <span class="material-symbols-outlined align-middle">
+                                                groups
+                                            </span>
+
+                                            {{ $group->name }}
+
+                                        </span>
+
+                                    </div>
 
                                 </div>
 
+                                {{-- FOOTER --}}
+                                <div class="d-flex justify-content-end gap-2 p-3 border-top">
+
+                                    <button type="button"
+                                        class="btn btn-light"
+                                        data-bs-dismiss="modal">
+                                        Cancel
+                                    </button>
+
+                                    <button type="submit"
+                                        class="btn btn-brand"
+                                        id="saveSettlementBtn">
+                                        Save
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                        {{-- SELECTION PANEL --}}
+                        <div class="col-md-5 border-start d-none"
+                            id="settlementRecipientPanel">
+
+                            <div class="d-flex justify-content-between align-items-center px-3 py-3 bg-success text-white">
+
+                                <h6 class="mb-0 fw-bold" id="settlementSelectorTitle">
+                                    Choose payer
+                                </h6>
+
                                 <button type="button"
-                                        class="btn btn-light border rounded-pill"
-                                        id="toggleSettlementNotes">
-
-                                    <span class="material-symbols-outlined align-middle">
-                                        notes
-                                    </span>
-
-                                    Add notes
-
+                                    class="btn-close btn-close-white"
+                                    id="closeSettlementRecipient">
                                 </button>
 
                             </div>
 
-                            {{-- NOTES --}}
-                            <div id="settlementNotesArea" class="d-none mt-3">
+                            <div class="list-group list-group-flush">
 
-                                <textarea name="notes"
-                                          class="form-control"
-                                          rows="2"
-                                          placeholder="Add settlement notes..."></textarea>
+                                @foreach($group->users as $member)
 
-                            </div>
-
-                            {{-- GROUP --}}
-                            <div class="text-center mt-4">
-
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-
-                                    <span class="material-symbols-outlined align-middle">
-                                        groups
-                                    </span>
-
-                                    {{ $group->name }}
-
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                        {{-- FOOTER --}}
-                        <div class="d-flex justify-content-end gap-2 p-3 border-top">
-
-                            <button type="button"
-                                    class="btn btn-light"
-                                    data-bs-dismiss="modal">
-                                Cancel
-                            </button>
-
-                            <button type="submit"
-                                    class="btn btn-brand"
-                                    id="saveSettlementBtn">
-                                Save
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-                {{-- SELECTION PANEL --}}
-                <div class="col-md-5 border-start d-none"
-                     id="settlementRecipientPanel">
-
-                    <div class="d-flex justify-content-between align-items-center px-3 py-3 bg-success text-white">
-
-                        <h6 class="mb-0 fw-bold" id="settlementSelectorTitle">
-                            Choose payer
-                        </h6>
-
-                        <button type="button"
-                                class="btn-close btn-close-white"
-                                id="closeSettlementRecipient">
-                        </button>
-
-                    </div>
-
-                    <div class="list-group list-group-flush">
-
-                        @foreach($group->users as $member)
-
-                            <button type="button"
+                                <button type="button"
                                     class="list-group-item list-group-item-action d-flex align-items-center justify-content-between settlement-member-option"
                                     data-user-id="{{ $member->id }}"
                                     data-user-name="{{ $member->name }}">
 
-                                <span>
-                                    {{ $member->id === auth()->id() ? 'You' : $member->name }}
-                                </span>
+                                    <span>
+                                        {{ $member->id === auth()->id() ? 'You' : $member->name }}
+                                    </span>
 
-                                <span class="material-symbols-outlined selected-icon text-success">
-                                    check_circle
-                                </span>
+                                    <span class="material-symbols-outlined selected-icon text-success">
+                                        check_circle
+                                    </span>
 
-                            </button>
+                                </button>
 
-                        @endforeach
+                                @endforeach
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -1101,59 +1107,55 @@
 
         </div>
 
-    </div>
-
-</div>
 
 
 
 
 
+        {{-- Remove Member Confirmation Modal --}}
+        <div class="modal fade" id="removeMemberModal" tabindex="-1"
+            aria-labelledby="removeMemberModalLabel" aria-hidden="true">
 
-    {{-- Remove Member Confirmation Modal --}}
-<div class="modal fade" id="removeMemberModal" tabindex="-1"
-     aria-labelledby="removeMemberModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
 
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="removeMemberModalLabel">
+                            Remove Member
+                        </h5>
 
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="removeMemberModalLabel">
-                    Remove Member
-                </h5>
+                        <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                    </div>
 
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+                    <div class="modal-body">
+                        Are you sure you want to remove this member from the group?
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="button" class="btn btn-danger"
+                            id="confirmRemoveMember">
+                            <span class="material-symbols-outlined me-1">delete</span>
+                            Delete
+                        </button>
+                    </div>
+
+                </div>
             </div>
-
-            <div class="modal-body">
-                Are you sure you want to remove this member from the group?
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light"
-                        data-bs-dismiss="modal">
-                    Cancel
-                </button>
-
-                <button type="button" class="btn btn-danger"
-                        id="confirmRemoveMember">
-                    <span class="material-symbols-outlined me-1">delete</span>
-                    Delete
-                </button>
-            </div>
-
         </div>
+
     </div>
-</div>
-   
-</div>
 
 </div>
 
 {{-- Delete Activity Confirmation Modal --}}
 <div class="modal fade" id="deleteActivityModal" tabindex="-1"
-     aria-labelledby="deleteActivityModalLabel" aria-hidden="true">
+    aria-labelledby="deleteActivityModalLabel" aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -1164,7 +1166,7 @@
                 </h5>
 
                 <button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+                    data-bs-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
@@ -1179,12 +1181,12 @@
 
             <div class="modal-footer">
                 <button type="button" class="btn btn-light"
-                        data-bs-dismiss="modal">
+                    data-bs-dismiss="modal">
                     Cancel
                 </button>
 
                 <button type="button" class="btn btn-danger"
-                        id="confirmDeleteActivity">
+                    id="confirmDeleteActivity">
                     Delete
                 </button>
             </div>
@@ -1196,806 +1198,804 @@
 
 @push('scripts')
 <script>
- 
-$(document).ready(function () {
+    $(document).ready(function() {
 
-    // ==========================================
-    // RELOAD GROUP DETAILS WITHOUT PAGE RELOAD
-    // ==========================================
+        // ==========================================
+        // RELOAD GROUP DETAILS WITHOUT PAGE RELOAD
+        // ==========================================
 
-    function reloadGroupDetails(url) {
+        function reloadGroupDetails(url) {
 
-        $.ajax({
-            url: url,
-            type: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            },
+            $.ajax({
+                url: url,
+                type: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
 
-            success: function (html) {
+                success: function(html) {
 
-                let page = $('<div>').append($.parseHTML(html));
-                let content = page.find('#main-content');
+                    let page = $('<div>').append($.parseHTML(html));
+                    let content = page.find('#main-content');
 
-                if (content.length) {
-                    $('#main-content').html(content.html());
-                } else {
-                    $('#main-content').html(html);
+                    if (content.length) {
+                        $('#main-content').html(content.html());
+                    } else {
+                        $('#main-content').html(html);
+                    }
+
+                    window.history.replaceState({}, '', url);
+                },
+
+                error: function(xhr) {
+                    console.error('Unable to reload group details:', xhr.responseText);
                 }
+            });
+        }
 
-                window.history.replaceState({}, '', url);
-            },
 
-            error: function (xhr) {
-                console.error('Unable to reload group details:', xhr.responseText);
-            }
+        // ==========================================
+        // ADD MEMBER AJAX
+        // ==========================================
+
+        $(document).on('submit', '#addMemberForm', function(e) {
+
+            e.preventDefault();
+
+            let form = $(this);
+            let submitButton = form.find('[type="submit"]');
+
+            submitButton.prop('disabled', true).text('Adding...');
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+
+                success: function(response) {
+
+                    if (response.success) {
+
+                        let modalElement = document.getElementById('addMemberModal');
+                        let modal = bootstrap.Modal.getInstance(modalElement);
+
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        reloadGroupDetails(response.redirect);
+                    }
+                },
+
+                error: function(xhr) {
+
+                    if (xhr.status === 422) {
+                        console.log(xhr.responseJSON);
+                        alert(xhr.responseJSON?.message || 'Please check the email address.');
+                    } else {
+                        console.error(xhr.responseText);
+                    }
+                },
+
+                complete: function() {
+                    submitButton.prop('disabled', false).text('Add Member');
+                }
+            });
+
         });
-    }
 
 
-    // ==========================================
-    // ADD MEMBER AJAX
-    // ==========================================
+        // ==========================================
+        // REMOVE MEMBER - OPEN CONFIRMATION
+        // ==========================================
 
-    $(document).on('submit', '#addMemberForm', function (e) {
+        let removeMemberUrl = null;
 
-        e.preventDefault();
+        $(document).on('click', '.remove-member-btn', function() {
 
-        let form = $(this);
-        let submitButton = form.find('[type="submit"]');
+            removeMemberUrl = $(this).data('url');
 
-        submitButton.prop('disabled', true).text('Adding...');
+            const modalElement = document.getElementById('removeMemberModal');
 
-        $.ajax({
-            url: form.attr('action'),
-            type: 'POST',
-            data: form.serialize(),
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
 
-            success: function (response) {
+        });
 
-                if (response.success) {
 
-                    let modalElement = document.getElementById('addMemberModal');
+        // ==========================================
+        // REMOVE MEMBER - AJAX DELETE
+        // ==========================================
+
+        $(document).on('click', '#confirmRemoveMember', function() {
+
+            if (!removeMemberUrl) {
+                return;
+            }
+
+            let button = $(this);
+
+            button.prop('disabled', true).text('Deleting...');
+
+            $.ajax({
+                url: removeMemberUrl,
+                type: 'DELETE',
+
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+
+                success: function(response) {
+
+                    let modalElement = document.getElementById('removeMemberModal');
                     let modal = bootstrap.Modal.getInstance(modalElement);
 
                     if (modal) {
                         modal.hide();
                     }
 
+                    removeMemberUrl = null;
+
                     reloadGroupDetails(response.redirect);
-                }
-            },
 
-            error: function (xhr) {
+                },
 
-                if (xhr.status === 422) {
-                    console.log(xhr.responseJSON);
-                    alert(xhr.responseJSON?.message || 'Please check the email address.');
-                } else {
-                    console.error(xhr.responseText);
-                }
-            },
+                error: function(xhr) {
 
-            complete: function () {
-                submitButton.prop('disabled', false).text('Add Member');
-            }
-        });
+                    console.error('Remove Member Error:', xhr.responseJSON);
 
-    });
+                    alert(
+                        xhr.responseJSON?.message ||
+                        'Unable to remove member.'
+                    );
 
+                },
 
-    // ==========================================
-    // REMOVE MEMBER - OPEN CONFIRMATION
-    // ==========================================
+                complete: function() {
 
-    let removeMemberUrl = null;
-
-    $(document).on('click', '.remove-member-btn', function () {
-
-        removeMemberUrl = $(this).data('url');
-
-        const modalElement = document.getElementById('removeMemberModal');
-
-        bootstrap.Modal.getOrCreateInstance(modalElement).show();
-
-    });
-
-
-    // ==========================================
-    // REMOVE MEMBER - AJAX DELETE
-    // ==========================================
-
-    $(document).on('click', '#confirmRemoveMember', function () {
-
-        if (!removeMemberUrl) {
-            return;
-        }
-
-        let button = $(this);
-
-        button.prop('disabled', true).text('Deleting...');
-
-        $.ajax({
-            url: removeMemberUrl,
-            type: 'DELETE',
-
-            data: {
-                _token: '{{ csrf_token() }}'
-            },
-
-            success: function (response) {
-
-                let modalElement = document.getElementById('removeMemberModal');
-                let modal = bootstrap.Modal.getInstance(modalElement);
-
-                if (modal) {
-                    modal.hide();
-                }
-
-                removeMemberUrl = null;
-
-                reloadGroupDetails(response.redirect);
-
-            },
-
-            error: function (xhr) {
-
-                console.error('Remove Member Error:', xhr.responseJSON);
-
-                alert(
-                    xhr.responseJSON?.message ||
-                    'Unable to remove member.'
-                );
-
-            },
-
-            complete: function () {
-
-                button.prop('disabled', false).html(`
+                    button.prop('disabled', false).html(`
                     <span class="material-symbols-outlined me-1">delete</span>
                     Delete
                 `);
 
-            }
+                }
+            });
+
         });
 
-    });
+
+        // ==========================================
+        // EXPENSE MODAL - PAYER SELECTION
+        // ==========================================
+
+        $(document).on('click', '#openPayerPanel', function() {
+
+            $('#expenseSidePanel').removeClass('d-none');
+
+            $('#payerOptions').removeClass('d-none');
+            $('#splitOptions').addClass('d-none');
+
+            $('#expenseSidePanelTitle').text('Choose payer');
+
+        });
 
 
-    // ==========================================
-    // EXPENSE MODAL - PAYER SELECTION
-    // ==========================================
+        // ==========================================
+        // EXPENSE MODAL - SPLIT PANEL
+        // ==========================================
 
-    $(document).on('click', '#openPayerPanel', function () {
+        $(document).on('click', '#openSplitPanel', function() {
 
-        $('#expenseSidePanel').removeClass('d-none');
+            $('#expenseSidePanel').removeClass('d-none');
 
-        $('#payerOptions').removeClass('d-none');
-        $('#splitOptions').addClass('d-none');
+            $('#payerOptions').addClass('d-none');
+            $('#splitOptions').removeClass('d-none');
 
-        $('#expenseSidePanelTitle').text('Choose payer');
+            $('#expenseSidePanelTitle').text('Choose split options');
 
-    });
-
-
-    // ==========================================
-    // EXPENSE MODAL - SPLIT PANEL
-    // ==========================================
-
-    $(document).on('click', '#openSplitPanel', function () {
-
-        $('#expenseSidePanel').removeClass('d-none');
-
-        $('#payerOptions').addClass('d-none');
-        $('#splitOptions').removeClass('d-none');
-
-        $('#expenseSidePanelTitle').text('Choose split options');
-
-    });
+        });
 
 
-    // Close side panel
-    $(document).on('click', '#closeExpenseSidePanel', function () {
-        $('#expenseSidePanel').addClass('d-none');
-    });
+        // Close side panel
+        $(document).on('click', '#closeExpenseSidePanel', function() {
+            $('#expenseSidePanel').addClass('d-none');
+        });
 
 
-    // ==========================================
-    // SELECT PAYER
-    // ==========================================
+        // ==========================================
+        // SELECT PAYER
+        // ==========================================
 
-    $(document).on('click', '.payer-option', function () {
+        $(document).on('click', '.payer-option', function() {
 
-        let userId = $(this).data('user-id');
-        let userName = $(this).data('user-name');
+            let userId = $(this).data('user-id');
+            let userName = $(this).data('user-name');
 
-        $('#expensePaidBy').val(userId);
+            $('#expensePaidBy').val(userId);
 
-        $('#openPayerPanel').html(`
+            $('#openPayerPanel').html(`
             ${$('<div>').text(userName).html()}
             <span class="material-symbols-outlined">arrow_drop_down</span>
         `);
 
-        $('.payer-option').removeClass('active');
-        $(this).addClass('active');
+            $('.payer-option').removeClass('active');
+            $(this).addClass('active');
 
-        $('#expenseSidePanel').addClass('d-none');
+            $('#expenseSidePanel').addClass('d-none');
 
-    });
+        });
 
 
-    // ==========================================
-    // SELECT EQUAL / CUSTOM SPLIT
-    // ==========================================
+        // ==========================================
+        // SELECT EQUAL / CUSTOM SPLIT
+        // ==========================================
 
-    $(document).on('click', '.expense-split-tabs button', function () {
+        $(document).on('click', '.expense-split-tabs button', function() {
 
-        let splitType = $(this).data('split');
+            let splitType = $(this).data('split');
 
-        $('#expenseSplitType').val(splitType);
+            $('#expenseSplitType').val(splitType);
 
-        $('.expense-split-tabs button').removeClass('active');
-        $(this).addClass('active');
+            $('.expense-split-tabs button').removeClass('active');
+            $(this).addClass('active');
 
-        if (splitType === 'equal') {
+            if (splitType === 'equal') {
 
-            $('#equalMembersSection').removeClass('d-none');
-            $('#customMembersSection').addClass('d-none');
+                $('#equalMembersSection').removeClass('d-none');
+                $('#customMembersSection').addClass('d-none');
 
-            $('.equal-member-checkbox').prop('disabled', false);
-            $('.custom-share-input').prop('disabled', true);
+                $('.equal-member-checkbox').prop('disabled', false);
+                $('.custom-share-input').prop('disabled', true);
 
-            $('#openSplitPanel').html(`
+                $('#openSplitPanel').html(`
                 Equally
                 <span class="material-symbols-outlined">arrow_drop_down</span>
             `);
 
-        } else {
+            } else {
 
-            $('#equalMembersSection').addClass('d-none');
-            $('#customMembersSection').removeClass('d-none');
+                $('#equalMembersSection').addClass('d-none');
+                $('#customMembersSection').removeClass('d-none');
 
-            $('.equal-member-checkbox').prop('disabled', true);
-            $('.custom-share-input').prop('disabled', false);
+                $('.equal-member-checkbox').prop('disabled', true);
+                $('.custom-share-input').prop('disabled', false);
 
-            $('#openSplitPanel').html(`
+                $('#openSplitPanel').html(`
                 Unequally
                 <span class="material-symbols-outlined">arrow_drop_down</span>
             `);
 
-        }
+            }
 
-        calculateExpenseSplit();
-
-    });
-
-
-    // ==========================================
-    // EQUAL SPLIT CALCULATION
-    // ==========================================
-
-    function calculateExpenseSplit() {
-
-        let total = Math.round(
-            (parseFloat($('#expenseAmount').val()) || 0) * 100
-        );
-
-        let selectedMembers = $('.equal-member-checkbox:checked');
-
-        let count = selectedMembers.length;
-
-        let base = count ? Math.floor(total / count) : 0;
-        let remainder = count ? total % count : 0;
-
-        selectedMembers.each(function (index) {
-
-            let share = base + (index < remainder ? 1 : 0);
-
-            $(this).closest('.expense-member-option')
-                .find('.member-share')
-                .text('₹' + (share / 100).toFixed(2));
+            calculateExpenseSplit();
 
         });
 
-        $('.equal-member-checkbox:not(:checked)')
-            .closest('.expense-member-option')
-            .find('.member-share')
-            .text('₹0.00');
 
-        $('#expensePerPerson').text(
-            count
-                ? '(₹' + (total / 100 / count).toFixed(2) + '/person)'
-                : '(Select members)'
-        );
+        // ==========================================
+        // EQUAL SPLIT CALCULATION
+        // ==========================================
 
-    }
+        function calculateExpenseSplit() {
 
-
-    $(document).on('input', '#expenseAmount', calculateExpenseSplit);
-
-    $(document).on('change', '.equal-member-checkbox', calculateExpenseSplit);
-
-
-    // ==========================================
-    // CUSTOM SPLIT TOTAL
-    // ==========================================
-
-    $(document).on('input', '.custom-share-input', function () {
-
-        let total = 0;
-
-        $('.custom-share-input').each(function () {
-
-            total += Math.round(
-                (parseFloat($(this).val()) || 0) * 100
+            let total = Math.round(
+                (parseFloat($('#expenseAmount').val()) || 0) * 100
             );
 
-        });
+            let selectedMembers = $('.equal-member-checkbox:checked');
 
-        $('#customShareTotal').text('₹' + (total / 100).toFixed(2));
+            let count = selectedMembers.length;
 
-    });
+            let base = count ? Math.floor(total / count) : 0;
+            let remainder = count ? total % count : 0;
 
+            selectedMembers.each(function(index) {
 
-    // ==========================================
-    // EXPENSE NOTES
-    // ==========================================
+                let share = base + (index < remainder ? 1 : 0);
 
-    $(document).on('click', '#toggleExpenseNotes', function () {
-        $('#expenseNotesArea').toggleClass('d-none');
-    });
+                $(this).closest('.expense-member-option')
+                    .find('.member-share')
+                    .text('₹' + (share / 100).toFixed(2));
 
+            });
 
-    // ==========================================
-    // RESET EXPENSE MODAL
-    // ==========================================
+            $('.equal-member-checkbox:not(:checked)')
+                .closest('.expense-member-option')
+                .find('.member-share')
+                .text('₹0.00');
 
-    $(document).on('shown.bs.modal', '#addExpenseModal', function () {
+            $('#expensePerPerson').text(
+                count ?
+                '(₹' + (total / 100 / count).toFixed(2) + '/person)' :
+                '(Select members)'
+            );
 
-        let currentUserId = $('#expensePaidBy').data('current-user-id');
-
-        if (currentUserId) {
-            $('#expensePaidBy').val(currentUserId);
         }
 
-        $('#expenseSidePanel').addClass('d-none');
-        $('#expenseNotesArea').addClass('d-none');
 
-        $('#expenseSplitType').val('equal');
+        $(document).on('input', '#expenseAmount', calculateExpenseSplit);
 
-        $('.expense-split-tabs button').removeClass('active');
-        $('.expense-split-tabs button[data-split="equal"]').addClass('active');
+        $(document).on('change', '.equal-member-checkbox', calculateExpenseSplit);
 
-        $('#equalMembersSection').removeClass('d-none');
-        $('#customMembersSection').addClass('d-none');
 
-        $('.equal-member-checkbox').prop('checked', true).prop('disabled', false);
-        $('.custom-share-input').val('').prop('disabled', true);
+        // ==========================================
+        // CUSTOM SPLIT TOTAL
+        // ==========================================
 
-        $('.payer-option').removeClass('active');
+        $(document).on('input', '.custom-share-input', function() {
 
-        $('.payer-option[data-user-id="' + currentUserId + '"]').addClass('active');
+            let total = 0;
 
-        $('#openSplitPanel').html(`
+            $('.custom-share-input').each(function() {
+
+                total += Math.round(
+                    (parseFloat($(this).val()) || 0) * 100
+                );
+
+            });
+
+            $('#customShareTotal').text('₹' + (total / 100).toFixed(2));
+
+        });
+
+
+        // ==========================================
+        // EXPENSE NOTES
+        // ==========================================
+
+        $(document).on('click', '#toggleExpenseNotes', function() {
+            $('#expenseNotesArea').toggleClass('d-none');
+        });
+
+
+        // ==========================================
+        // RESET EXPENSE MODAL
+        // ==========================================
+
+        $(document).on('shown.bs.modal', '#addExpenseModal', function() {
+
+            let currentUserId = $('#expensePaidBy').data('current-user-id');
+
+            if (currentUserId) {
+                $('#expensePaidBy').val(currentUserId);
+            }
+
+            $('#expenseSidePanel').addClass('d-none');
+            $('#expenseNotesArea').addClass('d-none');
+
+            $('#expenseSplitType').val('equal');
+
+            $('.expense-split-tabs button').removeClass('active');
+            $('.expense-split-tabs button[data-split="equal"]').addClass('active');
+
+            $('#equalMembersSection').removeClass('d-none');
+            $('#customMembersSection').addClass('d-none');
+
+            $('.equal-member-checkbox').prop('checked', true).prop('disabled', false);
+            $('.custom-share-input').val('').prop('disabled', true);
+
+            $('.payer-option').removeClass('active');
+
+            $('.payer-option[data-user-id="' + currentUserId + '"]').addClass('active');
+
+            $('#openSplitPanel').html(`
             Equally
             <span class="material-symbols-outlined">arrow_drop_down</span>
         `);
 
-        $('#openPayerPanel').html(`
+            $('#openPayerPanel').html(`
             ${$('<div>').text($('.payer-option[data-user-id="' + currentUserId + '"]').data('user-name') || 'You').html()}
             <span class="material-symbols-outlined">arrow_drop_down</span>
         `);
 
-        calculateExpenseSplit();
-
-    });
-
-
-    // ==========================================
-    // ADD EXPENSE AJAX
-    // ==========================================
-
-    $(document).on('submit', '#addExpenseForm', function (e) {
-
-        e.preventDefault();
-
-        let form = $(this);
-        let button = $('#saveExpenseBtn');
-
-        button.prop('disabled', true).text('Saving...');
-
-        $.ajax({
-
-            url: form.attr('action'),
-            type: 'POST',
-            data: form.serialize(),
-
-            success: function (response) {
-
-                if (response.success) {
-
-                    let modalElement = document.getElementById('addExpenseModal');
-                    let modal = bootstrap.Modal.getInstance(modalElement);
-
-                    if (modal) {
-                        modal.hide();
-                    }
-
-                    reloadGroupDetails(response.redirect);
-
-                }
-
-            },
-
-            error: function (xhr) {
-
-                console.error('Expense Error:', xhr.responseJSON);
-
-                if (xhr.status === 422) {
-
-                    alert(
-                        Object.values(xhr.responseJSON.errors || {})
-                            .flat()[0] || 'Please check expense details.'
-                    );
-
-                } else {
-
-                    alert('Unable to save expense.');
-
-                }
-
-            },
-
-            complete: function () {
-                button.prop('disabled', false).text('Save');
-            }
+            calculateExpenseSplit();
 
         });
 
-    });
+
+        // ==========================================
+        // ADD EXPENSE AJAX
+        // ==========================================
+
+        $(document).on('submit', '#addExpenseForm', function(e) {
+
+            e.preventDefault();
+
+            let form = $(this);
+            let button = $('#saveExpenseBtn');
+
+            button.prop('disabled', true).text('Saving...');
+
+            $.ajax({
+
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+
+                success: function(response) {
+
+                    if (response.success) {
+
+                        let modalElement = document.getElementById('addExpenseModal');
+                        let modal = bootstrap.Modal.getInstance(modalElement);
+
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        reloadGroupDetails(response.redirect);
+
+                    }
+
+                },
+
+                error: function(xhr) {
+
+                    console.error('Expense Error:', xhr.responseJSON);
+
+                    if (xhr.status === 422) {
+
+                        alert(
+                            Object.values(xhr.responseJSON.errors || {})
+                            .flat()[0] || 'Please check expense details.'
+                        );
+
+                    } else {
+
+                        alert('Unable to save expense.');
+
+                    }
+
+                },
+
+                complete: function() {
+                    button.prop('disabled', false).text('Save');
+                }
+
+            });
+
+        });
 
 
 
 
 
-    
-
-const currentUserId = String(@json(auth()->id()));
-
-let settlementSelectionType = 'payer';
 
 
-// ==========================================
-// OPEN PAYER SELECTION
-// ==========================================
+        const currentUserId = String(document.querySelector('[data-current-user-id]').dataset.currentUserId);
 
-$(document).on('click', '#openSettlementPayer', function () {
+        let settlementSelectionType = 'payer';
 
-    settlementSelectionType = 'payer';
 
-    $('#settlementSelectorTitle').text('Choose payer');
+        // ==========================================
+        // OPEN PAYER SELECTION
+        // ==========================================
 
-    $('.settlement-member-option').removeClass('active');
+        $(document).on('click', '#openSettlementPayer', function() {
 
-    $('.settlement-member-option').each(function () {
+            settlementSelectionType = 'payer';
 
-        if ($(this).data('user-id').toString() ===
-            $('#settlementPaidBy').val()) {
+            $('#settlementSelectorTitle').text('Choose payer');
+
+            $('.settlement-member-option').removeClass('active');
+
+            $('.settlement-member-option').each(function() {
+
+                if ($(this).data('user-id').toString() ===
+                    $('#settlementPaidBy').val()) {
+
+                    $(this).addClass('active');
+                }
+
+            });
+
+            $('#settlementRecipientPanel').removeClass('d-none');
+
+            $('#settlementMainPanel')
+                .removeClass('col-12')
+                .addClass('col-md-7');
+
+        });
+
+
+        // ==========================================
+        // OPEN RECIPIENT SELECTION
+        // ==========================================
+
+        $(document).on('click', '#openSettlementRecipient', function() {
+
+            settlementSelectionType = 'recipient';
+
+            $('#settlementSelectorTitle').text('Choose recipient');
+
+            let payerId = $('#settlementPaidBy').val();
+
+            $('.settlement-member-option').removeClass('active').show();
+
+            $('.settlement-member-option').each(function() {
+
+                let userId = $(this).data('user-id').toString();
+
+                // Payer cannot be their own recipient
+                if (userId === payerId) {
+                    $(this).hide();
+                }
+
+                if (userId === $('#settlementPaidTo').val()) {
+                    $(this).addClass('active');
+                }
+
+            });
+
+            $('#settlementRecipientPanel').removeClass('d-none');
+
+            $('#settlementMainPanel')
+                .removeClass('col-12')
+                .addClass('col-md-7');
+
+        });
+
+
+        // ==========================================
+        // SELECT MEMBER
+        // ==========================================
+
+        $(document).on('click', '.settlement-member-option', function() {
+
+            let userId = $(this).data('user-id').toString();
+            let userName = $(this).data('user-name');
+
+            if (settlementSelectionType === 'payer') {
+
+                $('#settlementPaidBy').val(userId);
+
+                $('#settlementPayerName').text(
+                    userId === currentUserId ? 'You' : userName
+                );
+
+                // Clear recipient if both are now the same person
+                if ($('#settlementPaidTo').val() === userId) {
+
+                    $('#settlementPaidTo').val('');
+
+                    $('#settlementRecipientName').text('Choose recipient');
+
+                }
+
+            } else {
+
+                if (userId === $('#settlementPaidBy').val()) {
+                    return;
+                }
+
+                $('#settlementPaidTo').val(userId);
+
+                $('#settlementRecipientName').text(
+                    userId === currentUserId ? 'You' : userName
+                );
+
+            }
+
+            $('.settlement-member-option').removeClass('active');
 
             $(this).addClass('active');
+
+            closeSettlementSelection();
+
+        });
+
+
+        // ==========================================
+        // CLOSE SELECTION PANEL
+        // ==========================================
+
+        function closeSettlementSelection() {
+
+            $('#settlementRecipientPanel').addClass('d-none');
+
+            $('#settlementMainPanel')
+                .removeClass('col-md-7')
+                .addClass('col-12');
+
+            $('.settlement-member-option').show();
+
         }
 
-    });
 
-    $('#settlementRecipientPanel').removeClass('d-none');
+        $(document).on('click', '#closeSettlementRecipient', function() {
 
-    $('#settlementMainPanel')
-        .removeClass('col-12')
-        .addClass('col-md-7');
+            closeSettlementSelection();
 
-});
+        });
 
 
-// ==========================================
-// OPEN RECIPIENT SELECTION
-// ==========================================
+        // ==========================================
+        // NOTES TOGGLE
+        // ==========================================
 
-$(document).on('click', '#openSettlementRecipient', function () {
+        $(document).on('click', '#toggleSettlementNotes', function() {
 
-    settlementSelectionType = 'recipient';
+            $('#settlementNotesArea').toggleClass('d-none');
 
-    $('#settlementSelectorTitle').text('Choose recipient');
-
-    let payerId = $('#settlementPaidBy').val();
-
-    $('.settlement-member-option').removeClass('active').show();
-
-    $('.settlement-member-option').each(function () {
-
-        let userId = $(this).data('user-id').toString();
-
-        // Payer cannot be their own recipient
-        if (userId === payerId) {
-            $(this).hide();
-        }
-
-        if (userId === $('#settlementPaidTo').val()) {
-            $(this).addClass('active');
-        }
-
-    });
-
-    $('#settlementRecipientPanel').removeClass('d-none');
-
-    $('#settlementMainPanel')
-        .removeClass('col-12')
-        .addClass('col-md-7');
-
-});
+        });
 
 
-// ==========================================
-// SELECT MEMBER
-// ==========================================
+        // ==========================================
+        // RESET SETTLEMENT MODAL
+        // ==========================================
 
-$(document).on('click', '.settlement-member-option', function () {
+        $(document).on('hidden.bs.modal', '#addSettlementModal', function() {
 
-    let userId = $(this).data('user-id').toString();
-    let userName = $(this).data('user-name');
+            $('#addSettlementForm')[0].reset();
 
-    if (settlementSelectionType === 'payer') {
-
-        $('#settlementPaidBy').val(userId);
-
-        $('#settlementPayerName').text(
-            userId === currentUserId ? 'You' : userName
-        );
-
-        // Clear recipient if both are now the same person
-        if ($('#settlementPaidTo').val() === userId) {
+            $('#settlementPaidBy').val(currentUserId);
 
             $('#settlementPaidTo').val('');
 
+            $('#settlementPayerName').text('You');
+
             $('#settlementRecipientName').text('Choose recipient');
 
-        }
+            $('#settlementNotesArea').addClass('d-none');
 
-    } else {
+            $('.settlement-member-option').removeClass('active').show();
 
-        if (userId === $('#settlementPaidBy').val()) {
-            return;
-        }
+            closeSettlementSelection();
 
-        $('#settlementPaidTo').val(userId);
-
-        $('#settlementRecipientName').text(
-            userId === currentUserId ? 'You' : userName
-        );
-
-    }
-
-    $('.settlement-member-option').removeClass('active');
-
-    $(this).addClass('active');
-
-    closeSettlementSelection();
-
-});
+        });
 
 
-// ==========================================
-// CLOSE SELECTION PANEL
-// ==========================================
+        // ==========================================
+        // ADD SETTLEMENT AJAX
+        // ==========================================
 
-function closeSettlementSelection() {
+        $(document).on('submit', '#addSettlementForm', function(e) {
 
-    $('#settlementRecipientPanel').addClass('d-none');
+            e.preventDefault();
 
-    $('#settlementMainPanel')
-        .removeClass('col-md-7')
-        .addClass('col-12');
+            let form = $(this);
+            let button = $('#saveSettlementBtn');
 
-    $('.settlement-member-option').show();
+            // Recipient selection check
+            if (!$('#settlementPaidTo').val()) {
+                alert('Please select a recipient.');
+                return;
+            }
 
-}
+            button.prop('disabled', true).text('Saving...');
 
+            $.ajax({
 
-$(document).on('click', '#closeSettlementRecipient', function () {
+                url: form.attr('action'),
 
-    closeSettlementSelection();
+                type: 'POST',
 
-});
+                data: form.serialize(),
 
+                success: function(response) {
 
-// ==========================================
-// NOTES TOGGLE
-// ==========================================
+                    if (response.success) {
 
-$(document).on('click', '#toggleSettlementNotes', function () {
+                        // Close settlement modal
+                        let modalElement = document.getElementById('addSettlementModal');
 
-    $('#settlementNotesArea').toggleClass('d-none');
+                        let modal = bootstrap.Modal.getInstance(modalElement);
 
-});
+                        if (modal) {
+                            modal.hide();
+                        }
 
+                        // Refresh group details
+                        reloadGroupDetails(response.redirect);
 
-// ==========================================
-// RESET SETTLEMENT MODAL
-// ==========================================
-
-$(document).on('hidden.bs.modal', '#addSettlementModal', function () {
-
-    $('#addSettlementForm')[0].reset();
-
-    $('#settlementPaidBy').val(currentUserId);
-
-    $('#settlementPaidTo').val('');
-
-    $('#settlementPayerName').text('You');
-
-    $('#settlementRecipientName').text('Choose recipient');
-
-    $('#settlementNotesArea').addClass('d-none');
-
-    $('.settlement-member-option').removeClass('active').show();
-
-    closeSettlementSelection();
-
-});
-
-
-    // ==========================================
-    // ADD SETTLEMENT AJAX
-    // ==========================================
-
-    $(document).on('submit', '#addSettlementForm', function (e) {
-
-        e.preventDefault();
-
-        let form = $(this);
-        let button = $('#saveSettlementBtn');
-
-        // Recipient selection check
-        if (!$('#settlementPaidTo').val()) {
-            alert('Please select a recipient.');
-            return;
-        }
-
-        button.prop('disabled', true).text('Saving...');
-
-        $.ajax({
-
-            url: form.attr('action'),
-
-            type: 'POST',
-
-            data: form.serialize(),
-
-            success: function (response) {
-
-                if (response.success) {
-
-                    // Close settlement modal
-                    let modalElement = document.getElementById('addSettlementModal');
-
-                    let modal = bootstrap.Modal.getInstance(modalElement);
-
-                    if (modal) {
-                        modal.hide();
                     }
 
-                    // Refresh group details
-                    reloadGroupDetails(response.redirect);
+                },
 
-                }
+                error: function(xhr) {
 
-            },
+                    console.error('Settlement Error:', xhr.responseJSON);
 
-            error: function (xhr) {
+                    if (xhr.status === 422) {
 
-                console.error('Settlement Error:', xhr.responseJSON);
-
-                if (xhr.status === 422) {
-
-                    alert(
-                        Object.values(xhr.responseJSON.errors || {})
+                        alert(
+                            Object.values(xhr.responseJSON.errors || {})
                             .flat()[0] || 'Please check settlement details.'
-                    );
+                        );
 
-                } else {
+                    } else {
 
-                    alert(
-                        xhr.responseJSON?.message ||
-                        'Unable to save settlement.'
-                    );
+                        alert(
+                            xhr.responseJSON?.message ||
+                            'Unable to save settlement.'
+                        );
+
+                    }
+
+                },
+
+                complete: function() {
+
+                    button.prop('disabled', false).text('Save');
 
                 }
 
-            },
-
-            complete: function () {
-
-                button.prop('disabled', false).text('Save');
-
-            }
+            });
 
         });
 
-    });
+        // ==========================================
+        // DELETE EXPENSE / SETTLEMENT
+        // ==========================================
 
-    // ==========================================
-    // DELETE EXPENSE / SETTLEMENT
-    // ==========================================
+        let deleteActivityUrl = '';
 
-    let deleteActivityUrl = '';
+        $(document).on('click', '.delete-activity-btn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-    $(document).on('click', '.delete-activity-btn', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+            deleteActivityUrl = $(this).data('url');
 
-        deleteActivityUrl = $(this).data('url');
+            const type = $(this).data('activity-type');
 
-        const type = $(this).data('activity-type');
+            $('#deleteActivityModalLabel').text(
+                type === 'settlement' ? 'Delete Settlement' : 'Delete Expense'
+            );
 
-        $('#deleteActivityModalLabel').text(
-            type === 'settlement' ? 'Delete Settlement' : 'Delete Expense'
-        );
+            $('#deleteActivityMessage').text(
+                type === 'settlement' ?
+                'Are you sure you want to delete this settlement?' :
+                'Are you sure you want to delete this expense and its split details?'
+            );
 
-        $('#deleteActivityMessage').text(
-            type === 'settlement'
-                ? 'Are you sure you want to delete this settlement?'
-                : 'Are you sure you want to delete this expense and its split details?'
-        );
+            $('#confirmDeleteActivity').text(
+                type === 'settlement' ? 'Delete Settlement' : 'Delete Expense'
+            );
 
-        $('#confirmDeleteActivity').text(
-            type === 'settlement' ? 'Delete Settlement' : 'Delete Expense'
-        );
-
-        bootstrap.Modal.getOrCreateInstance(
-            document.getElementById('deleteActivityModal')
-        ).show();
-    });
-
-    $(document).on('click', '#confirmDeleteActivity', function () {
-
-        if (!deleteActivityUrl) {
-            return;
-        }
-
-        const button = $(this);
-        button.prop('disabled', true).text('Deleting...');
-
-        $.ajax({
-            url: deleteActivityUrl,
-            type: 'DELETE',
-            data: {
-                _token: '{{ csrf_token() }}'
-            },
-            success: function (response) {
-                const modalElement = document.getElementById('deleteActivityModal');
-                bootstrap.Modal.getOrCreateInstance(modalElement).hide();
-
-                deleteActivityUrl = '';
-                reloadGroupDetails(response.redirect);
-            },
-            error: function (xhr) {
-                console.error('Delete Activity Error:', xhr.responseJSON);
-
-                const message = xhr.responseJSON?.message
-                    || Object.values(xhr.responseJSON?.errors || {}).flat()[0]
-                    || 'Unable to delete activity.';
-
-                alert(message);
-            },
-            complete: function () {
-                button.prop('disabled', false).text('Delete');
-            }
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('deleteActivityModal')
+            ).show();
         });
+
+        $(document).on('click', '#confirmDeleteActivity', function() {
+
+            if (!deleteActivityUrl) {
+                return;
+            }
+
+            const button = $(this);
+            button.prop('disabled', true).text('Deleting...');
+
+            $.ajax({
+                url: deleteActivityUrl,
+                type: 'DELETE',
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+                success: function(response) {
+                    const modalElement = document.getElementById('deleteActivityModal');
+                    bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+
+                    deleteActivityUrl = '';
+                    reloadGroupDetails(response.redirect);
+                },
+                error: function(xhr) {
+                    console.error('Delete Activity Error:', xhr.responseJSON);
+
+                    const message = xhr.responseJSON?.message ||
+                        Object.values(xhr.responseJSON?.errors || {}).flat()[0] ||
+                        'Unable to delete activity.';
+
+                    alert(message);
+                },
+                complete: function() {
+                    button.prop('disabled', false).text('Delete');
+                }
+            });
+        });
+
+
+
     });
-
-
-
-});
-
 </script>
 
 @endpush

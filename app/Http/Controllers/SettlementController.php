@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSettlementRequest;
 use App\Interfaces\SettlementServiceInterface;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SettlementController extends Controller
 {
@@ -33,5 +34,25 @@ class SettlementController extends Controller
             'message' => 'Settlement recorded successfully!',
             'redirect' => route('groups.show', $groupId),
         ], 201);
+    }
+
+    public function destroy(Request $request, int $groupId, int $settlementId): JsonResponse
+    {
+
+        $this->settlementService->deleteSettlement(
+            $groupId,
+            $settlementId
+        );
+
+        $request->session()->flash(
+            'success',
+            'Settlement deleted successfully!'
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Settlement deleted successfully!',
+            'redirect' => route('groups.show', $groupId),
+        ]);
     }
 }

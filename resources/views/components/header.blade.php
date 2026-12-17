@@ -1,31 +1,44 @@
-<header class="site-header sticky-top">
-    <nav class="navbar navbar-expand-lg py-3">
-        <div class="container site-container">
+    <header class="site-header sticky-top">
+        <nav class="navbar navbar-expand-lg py-3">
+            <div class="container site-container">
 
-            <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 7C4 5.343 5.343 4 7 4H17C18.657 4 20 5.343 20 7V11H4V7Z" fill="currentColor" fill-opacity=".9"/>
-                        <path d="M4 13H11V20H7C5.343 20 4 18.657 4 17V13Z" fill="currentColor" fill-opacity=".7"/>
-                        <path d="M13 13H20V17C20 18.657 18.657 20 17 20H13V13Z" fill="currentColor"/>
-                    </svg>
-                </span>
-                <span class="brand-name">SplitMate</span>
-            </a>
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 7C4 5.343 5.343 4 7 4H17C18.657 4 20 5.343 20 7V11H4V7Z" fill="currentColor" fill-opacity=".9" />
+                            <path d="M4 13H11V20H7C5.343 20 4 18.657 4 17V13Z" fill="currentColor" fill-opacity=".7" />
+                            <path d="M13 13H20V17C20 18.657 18.657 20 17 20H13V13Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">SplitMate</span>
+                </a>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
+                <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-4">
-                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#about-us">About Us</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-                </ul>
+                    <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-4">
+                        <li class="nav-item">
+                            <a class="nav-link active"
+                                href="{{ route('home') }}"
+                                data-ajax="true">
+                                Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('about') }}" data-ajax="true" class="nav-link">
+                                About Us
+                            </a>
+                        </li>
+                        <li class="nav-item">
 
-                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                            <a href="{{ route('contact') }}" class="nav-link" data-ajax="true">
+                                Contact Us
+                            </a>
+                        </li>
+                    </ul>
 
-                    @auth
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+
+                        @auth
 
                         <span class="fw-semibold">
                             {{ auth()->user()->name }}
@@ -39,27 +52,27 @@
                             </button>
                         </form>
 
-                    @else
+                        @else
 
                         <a href="{{ route('login') }}"
-                           class="btn btn-outline-brand"
-                           id="loginBtn">
+                            data-ajax="true" class="btn btn-outline-brand"
+                            id="loginBtn">
                             Login
                         </a>
 
                         <a href="{{ route('register') }}"
-                           class="btn btn-brand"
-                           id="registerBtn">
+                            data-ajax="true" class="btn btn-brand"
+                            id="registerBtn">
                             Get Started
                         </a>
 
-                    @endauth
+                        @endauth
 
+                    </div>
                 </div>
+
+                <!-- Mobile navigation is intentionally not implemented yet. -->
+
             </div>
-
-            <!-- Mobile navigation is intentionally not implemented yet. -->
-
-        </div>
-    </nav>
-</header>
+        </nav>
+    </header>

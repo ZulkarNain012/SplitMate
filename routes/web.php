@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -8,10 +7,29 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SettlementController;
-
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Admin;
 
 Route::view('/', 'pages.landing')->name('home');
+Route::view('/home', 'pages.landing')->name('home');
+Route::view('/about', 'pages.partials.about-content')->name('about');
 
+// Admin Dashboard
+Route::view('/admin/dashboard', 'admin.dashboard')
+    ->name('admin.dashboard');
+
+
+Route::get('/admin/users', [Admin\UserController::class, 'index'])
+    ->name('admin.users.index');
+
+Route::get('/admin/groups', [Admin\GroupController::class, 'index'])
+    ->name('admin.groups.index');
+Route::get('/admin/expenses', [Admin\ExpenseController::class, 'index'])
+    ->name('admin.expenses.index');
+
+// Admin Settlements
+Route::get('/admin/settlements', [Admin\SettlementController::class, 'index'])
+    ->name('admin.settlements.index');
 
 Route::middleware('guest')->group(function () {
 
@@ -28,8 +46,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [LoginController::class, 'store'])
         ->name('login.store');
-
 });
+
+Route::view('/contact', 'pages.partials.contact-content')->name('contact');
+
+Route::post('/contact', [ContactController::class, 'store'])
+    ->name('contact.store');
+
+
 
 Route::middleware('auth')->group(function () {
 
@@ -74,10 +98,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/groups/{groupId}/settlements', [SettlementController::class, 'store'])
         ->name('settlements.store');
 
-        // Delete Expense
-    Route::delete('/groups/{groupId}/expenses/{expenseId}',[ExpenseController::class, 'destroy'])->name('expenses.destroy');
+    // Delete Expense
+    Route::delete('/groups/{groupId}/expenses/{expenseId}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
-    Route::delete('/groups/{groupId}/settlements/{settlementId}',[SettlementController::class, 'destroy']
-       )->name('settlements.destroy');
-
+    Route::delete(
+        '/groups/{groupId}/settlements/{settlementId}',
+        [SettlementController::class, 'destroy']
+    )->name('settlements.destroy');
 });

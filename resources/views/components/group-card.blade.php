@@ -2,19 +2,18 @@
 
     {{-- Delete Button --}}
     @if($group->pivot->role === 'owner')
-        <button type="button"
-                class="btn p-0 border-0 bg-transparent text-danger position-absolute top-0 end-0 mt-3 me-3 remove-group-btn"
-                data-group-id="{{ $group->id }}"
-                title="Delete Group">
+    <button type="button"
+        class="btn p-0 border-0 bg-transparent text-danger position-absolute top-0 end-0 mt-3 me-3 remove-group-btn"
+        data-group-id="{{ $group->id }}"
+        title="Delete Group">
 
-            <span class="material-symbols-outlined">delete</span>
-        </button>
+        <span class="material-symbols-outlined">delete</span>
+    </button>
     @endif
 
     {{-- Group Details --}}
     <a href="{{ route('groups.show', $group->id) }}"
-       data-ajax="true"
-       class="text-decoration-none d-block h-100">
+        class="text-decoration-none d-block h-100">
 
         <span class="material-symbols-outlined">groups</span>
 

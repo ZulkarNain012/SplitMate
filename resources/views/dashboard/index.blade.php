@@ -143,7 +143,7 @@
 
 </div>
 
-///Models Section
+
 
 {{-- Delete Group Confirmation Modal --}}
 <div class="modal fade" id="deleteGroupModal" tabindex="-1"

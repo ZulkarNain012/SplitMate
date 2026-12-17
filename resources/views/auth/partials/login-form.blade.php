@@ -1,3 +1,8 @@
+@extends('layouts.app')
+
+@section('title', 'Login - SplitMate')
+
+@section('content')
 
 <div class="container py-5">
     <div class="row justify-content-center">
@@ -20,21 +25,18 @@
                     </p>
                 </div>
 
-                <!-- Reusable Alerts -->
                 <x-alert
                     type="success"
-                    :message="session('success')"
-                />
+                    :message="session('success')" />
 
                 <x-alert
                     type="danger"
-                    :message="session('error')"
-                />
+                    :message="session('error')" />
 
-                <!-- Login Form -->
                 <form id="loginForm"
-                      action="{{ route('login.store') }}"
-                      method="POST">
+                    action="{{ route('login.store') }}"
+                    method="POST"
+                    novalidate>
 
                     @csrf
 
@@ -44,12 +46,13 @@
                         </label>
 
                         <input type="email"
-                               class="form-control"
-                               id="email"
-                               name="email"
-                               value="{{ old('email') }}"
-                               placeholder="Enter your email"
-                               required>
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            value="{{ old('email') }}"
+                            placeholder="Enter your email">
+
+                        <div class="invalid-feedback" id="emailError"></div>
                     </div>
 
                     <div class="mb-3">
@@ -58,19 +61,20 @@
                         </label>
 
                         <input type="password"
-                               class="form-control"
-                               id="password"
-                               name="password"
-                               placeholder="Enter your password"
-                               required>
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password">
+
+                        <div class="invalid-feedback" id="passwordError"></div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div class="form-check">
                             <input class="form-check-input"
-                                   type="checkbox"
-                                   name="remember"
-                                   id="remember">
+                                type="checkbox"
+                                name="remember"
+                                id="remember">
 
                             <label class="form-check-label" for="remember">
                                 Remember me
@@ -83,8 +87,8 @@
                     </div>
 
                     <button type="submit"
-                            class="btn btn-brand w-100"
-                            id="loginSubmitBtn">
+                        class="btn btn-brand w-100"
+                        id="loginSubmitBtn">
                         Login
                     </button>
 
@@ -95,7 +99,7 @@
                         Don't have an account?
                     </span>
 
-                    <a href="{{ route('register') }}" id="registerBtn">
+                    <a href="{{ route('register') }}" data-ajax="true">
                         Create Account
                     </a>
                 </div>
@@ -105,3 +109,5 @@
         </div>
     </div>
 </div>
+
+@endsection
