@@ -1224,11 +1224,56 @@
                         $('#main-content').html(html);
                     }
 
+                    // Show Laravel flash messages rendered by the existing x-alert component.
+                    $('#main-content').find('.toast').each(function() {
+                        bootstrap.Toast.getOrCreateInstance(this).show();
+                    });
+
                     window.history.replaceState({}, '', url);
                 },
 
                 error: function(xhr) {
                     console.error('Unable to reload group details:', xhr.responseText);
+                }
+            });
+        }
+
+        // Fetch the current page only to render Laravel's flashed x-alert toast.
+        // The current form/modal stays in place when validation fails.
+        function loadFlashNotification(url = window.location.href) {
+            $.ajax({
+                url: url,
+                type: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(html) {
+                    const page = $('<div>').append($.parseHTML(html));
+                    const content = page.find('#main-content');
+                    const toastContainers = content.length ?
+                        content.find('.toast-container') :
+                        page.find('.toast-container');
+
+                    $('.ajax-flash-toast').remove();
+
+                    toastContainers.each(function() {
+                        const container = $(this).clone().addClass('ajax-flash-toast');
+                        $('body').append(container);
+
+                        const toastElement = container.find('.toast')[0];
+                        if (toastElement) {
+                            toastElement.addEventListener('hidden.bs.toast', function() {
+                                container.remove();
+                            }, {
+                                once: true
+                            });
+
+                            bootstrap.Toast.getOrCreateInstance(toastElement).show();
+                        }
+                    });
+                },
+                error: function(xhr) {
+                    console.error('Unable to load flash notification:', xhr.responseText);
                 }
             });
         }
@@ -1269,12 +1314,8 @@
 
                 error: function(xhr) {
 
-                    if (xhr.status === 422) {
-                        console.log(xhr.responseJSON);
-                        alert(xhr.responseJSON?.message || 'Please check the email address.');
-                    } else {
-                        console.error(xhr.responseText);
-                    }
+                    // Controller must flash the validation/error message in the session.
+                    loadFlashNotification();
                 },
 
                 complete: function() {
@@ -1341,12 +1382,8 @@
 
                 error: function(xhr) {
 
-                    console.error('Remove Member Error:', xhr.responseJSON);
-
-                    alert(
-                        xhr.responseJSON?.message ||
-                        'Unable to remove member.'
-                    );
+                    // Controller must flash the error message in the session.
+                    loadFlashNotification();
 
                 },
 
@@ -1630,20 +1667,8 @@
 
                 error: function(xhr) {
 
-                    console.error('Expense Error:', xhr.responseJSON);
-
-                    if (xhr.status === 422) {
-
-                        alert(
-                            Object.values(xhr.responseJSON.errors || {})
-                            .flat()[0] || 'Please check expense details.'
-                        );
-
-                    } else {
-
-                        alert('Unable to save expense.');
-
-                    }
+                    // Controller must flash the validation/error message in the session.
+                    loadFlashNotification();
 
                 },
 
@@ -1855,12 +1880,8 @@
             let form = $(this);
             let button = $('#saveSettlementBtn');
 
-            // Recipient selection check
-            if (!$('#settlementPaidTo').val()) {
-                alert('Please select a recipient.');
-                return;
-            }
-
+            // Recipient validation is handled by Laravel so the existing x-alert
+            // component can display the flashed validation message.
             button.prop('disabled', true).text('Saving...');
 
             $.ajax({
@@ -1893,23 +1914,8 @@
 
                 error: function(xhr) {
 
-                    console.error('Settlement Error:', xhr.responseJSON);
-
-                    if (xhr.status === 422) {
-
-                        alert(
-                            Object.values(xhr.responseJSON.errors || {})
-                            .flat()[0] || 'Please check settlement details.'
-                        );
-
-                    } else {
-
-                        alert(
-                            xhr.responseJSON?.message ||
-                            'Unable to save settlement.'
-                        );
-
-                    }
+                    // Controller must flash the validation/error message in the session.
+                    loadFlashNotification();
 
                 },
 
@@ -1979,13 +1985,8 @@
                     reloadGroupDetails(response.redirect);
                 },
                 error: function(xhr) {
-                    console.error('Delete Activity Error:', xhr.responseJSON);
-
-                    const message = xhr.responseJSON?.message ||
-                        Object.values(xhr.responseJSON?.errors || {}).flat()[0] ||
-                        'Unable to delete activity.';
-
-                    alert(message);
+                    // Controller must flash the error message in the session.
+                    loadFlashNotification();
                 },
                 complete: function() {
                     button.prop('disabled', false).text('Delete');

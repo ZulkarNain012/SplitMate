@@ -24,6 +24,8 @@ use App\Interfaces\AdminExpenseServiceInterface;
 use App\Services\AdminExpenseService;
 use App\Interfaces\AdminSettlementServiceInterface;
 use App\Services\AdminSettlementService;
+use App\Interfaces\AdminDashboardServiceInterface;
+use App\Services\AdminDashboardService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AdminGroupServiceInterface::class, AdminGroupService::class);
         $this->app->bind(AdminExpenseServiceInterface::class, AdminExpenseService::class);
         $this->app->bind(AdminSettlementServiceInterface::class, AdminSettlementService::class);
+        $this->app->bind(AdminDashboardServiceInterface::class, AdminDashboardService::class);
     }
 
     /**

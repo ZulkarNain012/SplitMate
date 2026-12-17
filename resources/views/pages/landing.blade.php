@@ -12,7 +12,7 @@
                 <h1 class="hero-title mt-4">Share Expenses,<br>Not Stress.</h1>
                 <p class="hero-description mt-3">Manage group expenses, split bills fairly, and keep track of who owes whom. Everything you need to manage shared money in one simple place.</p>
                 <div class="d-flex flex-wrap gap-3 mt-4">
-                    <a href="#cta" class="btn btn-brand btn-lg">Get Started Free <span class="material-symbols-outlined">arrow_forward</span></a>
+                    <a href="{{route('register')}}" class="btn btn-brand btn-lg">Get Started Free <span class="material-symbols-outlined">arrow_forward</span></a>
                     <a href="#features" class="btn btn-outline-brand btn-lg">Explore Features</a>
                 </div>
                 <div class="trust-note mt-4"><span class="material-symbols-outlined">check_circle</span> Simple. Transparent. Stress-Free.</div>

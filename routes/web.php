@@ -15,7 +15,7 @@ Route::view('/home', 'pages.landing')->name('home');
 Route::view('/about', 'pages.partials.about-content')->name('about');
 
 // Admin Dashboard
-Route::view('/admin/dashboard', 'admin.dashboard')
+Route::get('/admin/dashboard', [Admin\DashboardController::class, 'index'])
     ->name('admin.dashboard');
 
 

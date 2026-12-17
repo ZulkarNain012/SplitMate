@@ -669,7 +669,7 @@ a {
    GROUP DETAILS - CONTENT BASED PANELS
 ========================================== */
 .group-details-panel {
-    height: auto;
+    height: 500px;
     max-height: 700px;
     display: flex;
     flex-direction: column;
@@ -1333,7 +1333,7 @@ button.activity-row {
 }
 
 .group-balance-list {
-    max-height: 100px;
+    max-height: 140px;
     overflow-y: auto;
     overflow-x: hidden;
     padding-right: 5px;
