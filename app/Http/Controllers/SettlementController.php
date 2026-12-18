@@ -6,6 +6,8 @@ use App\Http\Requests\StoreSettlementRequest;
 use App\Interfaces\SettlementServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Models\Group;
+use App\Models\Settlement;
 
 class SettlementController extends Controller
 {
@@ -17,16 +19,24 @@ class SettlementController extends Controller
         $this->settlementService = $settlementService;
     }
 
-    public function store(
-        StoreSettlementRequest $request,
-        int $groupId
-    ): JsonResponse {
+
+    public function store(StoreSettlementRequest $request, int $groupId): JsonResponse
+    {
+
+        $group = Group::findOrFail($groupId);
+
+        $this->authorize('create', [Settlement::class, $group]);
 
         $data = $request->validated();
 
         $settlement = $this->settlementService->createSettlement(
             $groupId,
             $data
+        );
+
+        $request->session()->flash(
+            'success',
+            'Settlement recorded successfully!'
         );
 
         return response()->json([
@@ -38,6 +48,11 @@ class SettlementController extends Controller
 
     public function destroy(Request $request, int $groupId, int $settlementId): JsonResponse
     {
+
+        $settlement = Settlement::where('group_id', $groupId)
+            ->findOrFail($settlementId);
+
+        $this->authorize('delete', $settlement);
 
         $this->settlementService->deleteSettlement(
             $groupId,

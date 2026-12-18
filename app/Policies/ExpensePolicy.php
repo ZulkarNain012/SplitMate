@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Expense;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class ExpensePolicy
 {
@@ -47,10 +48,18 @@ class ExpensePolicy
             || $expense->created_by === $user->id;
     }
 
-    public function delete(User $user, Expense $expense): bool
+    public function delete(User $user, Expense $expense): Response|bool
     {
-        return $this->isAdmin($user)
+        if (
+            $this->isAdmin($user)
             || $this->isGroupOwner($user, $expense)
-            || $expense->created_by === $user->id;
+            || $expense->created_by === $user->id
+        ) {
+            return true;
+        }
+
+        return Response::deny(
+            'You do not have permission to delete this expense.'
+        );
     }
 }

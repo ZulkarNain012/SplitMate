@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Settlement;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class SettlementPolicy
 {
@@ -47,10 +48,18 @@ class SettlementPolicy
             || $settlement->paid_by === $user->id;
     }
 
-    public function delete(User $user, Settlement $settlement): bool
+    public function delete(User $user, Settlement $settlement): Response|bool
     {
-        return $this->isAdmin($user)
+        if (
+            $this->isAdmin($user)
             || $this->isGroupOwner($user, $settlement)
-            || $settlement->paid_by === $user->id;
+            || $settlement->paid_by === $user->id
+        ) {
+            return true;
+        }
+
+        return Response::deny(
+            'You do not have permission to delete this settlement.'
+        );
     }
 }

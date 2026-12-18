@@ -2,7 +2,6 @@
 
 namespace App\Interfaces;
 
-use App\Interfaces\GroupServiceInterface;
 use App\Models\Group;
 use App\Models\User;
 use App\Models\Expense;
@@ -18,7 +17,7 @@ interface GroupServiceInterface
     public function getGroupById(int $id): Group;
 
     public function addMember(int $groupId, string $email): void;
-    
+
     public function removeMember(int $groupId, int $userId): void;
 
     public function getGroupBalances(int $groupId): array;
