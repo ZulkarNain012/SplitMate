@@ -1,7 +1,7 @@
 <div class="stat-card p-3 flex-shrink-0 h-100 position-relative">
 
     {{-- Delete Button --}}
-    @if($group->pivot->role === 'owner')
+    @can('delete', $group)
     <button type="button"
         class="btn p-0 border-0 bg-transparent text-danger position-absolute top-0 end-0 mt-3 me-3 remove-group-btn"
         data-group-id="{{ $group->id }}"
@@ -9,7 +9,8 @@
 
         <span class="material-symbols-outlined">delete</span>
     </button>
-    @endif
+
+    @endcan
 
     {{-- Group Details --}}
     <a href="{{ route('groups.show', $group->id) }}"

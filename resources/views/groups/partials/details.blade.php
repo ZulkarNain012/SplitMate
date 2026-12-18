@@ -399,8 +399,8 @@
 
                     @else
 
-                    {{-- SETTLEMENT ROW --}}
-                    <div class="activity-item">
+                    <!-- {{-- SETTLEMENT ROW --}} -->
+                    <!-- <div class="activity-item">
 
                         <div class="activity-row-wrap">
 
@@ -471,6 +471,190 @@
                                 <span class="material-symbols-outlined">delete</span>
 
                             </button>
+
+                        </div>
+
+                    </div> -->
+
+                    {{-- SETTLEMENT ROW --}}
+                    <div class="activity-item">
+
+                        <div class="activity-row-wrap">
+
+                            {{-- SETTLEMENT CONTENT --}}
+                            <button type="button"
+                                class="activity-row settlement-activity-row"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#settlementDetails{{ $activity->id }}"
+                                aria-expanded="false"
+                                aria-controls="settlementDetails{{ $activity->id }}">
+
+                                {{-- DATE --}}
+                                <div class="activity-date">
+                                    <span>{{ strtoupper($activity->settlement_date->format('M')) }}</span>
+                                    <strong>{{ $activity->settlement_date->format('d') }}</strong>
+                                </div>
+
+                                {{-- TITLE --}}
+                                <div class="activity-title">
+                                    <strong>Settlement</strong>
+                                    <small>
+                                        {{ $activity->payer->name }}
+                                        paid
+                                        {{ $activity->recipient->name }}
+                                    </small>
+                                </div>
+
+                                {{-- AMOUNT --}}
+                                <div class="activity-amount">
+
+                                    @if((int) $activity->paid_by === (int) auth()->id())
+
+                                    <div class="amount-info">
+                                        <small>You paid</small>
+                                        <strong>
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
+
+                                    @elseif((int) $activity->paid_to === (int) auth()->id())
+
+                                    <div class="amount-info">
+                                        <small class="text-success">You received</small>
+                                        <strong class="text-success">
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
+
+                                    @else
+
+                                    <div class="amount-info">
+                                        <small>Paid by {{ $activity->payer->name }}</small>
+                                        <strong>
+                                            ₹{{ number_format((float) $activity->amount, 2) }}
+                                        </strong>
+                                    </div>
+
+                                    @endif
+
+                                </div>
+
+                            </button>
+
+                            {{-- DELETE SETTLEMENT --}}
+                            <button type="button"
+                                class="activity-delete-icon delete-activity-btn"
+                                data-url="{{ route('settlements.destroy', [
+                'groupId' => $group->id,
+                'settlementId' => $activity->id
+            ]) }}"
+                                data-activity-type="settlement"
+                                title="Delete Settlement"
+                                aria-label="Delete Settlement">
+
+                                <span class="material-symbols-outlined">delete</span>
+
+                            </button>
+
+                        </div>
+
+                        {{-- SETTLEMENT DETAILS --}}
+                        <div class="collapse"
+                            id="settlementDetails{{ $activity->id }}">
+
+                            <div class="activity-details">
+
+                                {{-- HEADER --}}
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            Settlement Details
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            Recorded on {{ $activity->created_at->format('d M Y') }}
+                                        </small>
+                                    </div>
+
+                                    <strong class="fs-5 text-success">
+                                        ₹{{ number_format((float) $activity->amount, 2) }}
+                                    </strong>
+
+                                </div>
+
+                                {{-- PAYER --}}
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+
+                                    <div>
+                                        <small class="text-muted d-block">Paid by</small>
+                                        <strong class="small">
+                                            {{ $activity->payer->name }}
+                                        </strong>
+                                    </div>
+
+                                    <span class="material-symbols-outlined text-muted">
+                                        north_east
+                                    </span>
+
+                                </div>
+
+                                {{-- RECIPIENT --}}
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+
+                                    <div>
+                                        <small class="text-muted d-block">Paid to</small>
+                                        <strong class="small">
+                                            {{ $activity->recipient->name }}
+                                        </strong>
+                                    </div>
+
+                                    <span class="material-symbols-outlined text-success">
+                                        check_circle
+                                    </span>
+
+                                </div>
+
+                                {{-- SETTLEMENT DATE --}}
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+
+                                    <span class="text-muted small">Settlement date</span>
+
+                                    <strong class="small">
+                                        {{ $activity->settlement_date->format('d M Y') }}
+                                    </strong>
+
+                                </div>
+
+                                {{-- AMOUNT --}}
+                                <div class="d-flex justify-content-between align-items-center py-2">
+
+                                    <span class="text-muted small">Amount paid</span>
+
+                                    <strong class="text-success">
+                                        ₹{{ number_format((float) $activity->amount, 2) }}
+                                    </strong>
+
+                                </div>
+
+                                {{-- NOTES --}}
+                                @if($activity->notes)
+
+                                <div class="mt-3">
+
+                                    <h6 class="fw-bold small mb-2">
+                                        Notes
+                                    </h6>
+
+                                    <p class="small text-muted mb-0">
+                                        {{ $activity->notes }}
+                                    </p>
+
+                                </div>
+
+                                @endif
+
+                            </div>
 
                         </div>
 
@@ -555,9 +739,6 @@
             </div>
 
         </div>
-
-
-        {{-- Add Expense Modal --}}
 
         {{-- Add Expense Modal --}}
         <div class="modal fade" id="addExpenseModal" tabindex="-1"
@@ -1078,6 +1259,8 @@
 
                                 @foreach($group->users as $member)
 
+                                @can('removeMember', [$group, $member])
+
                                 <button type="button"
                                     class="list-group-item list-group-item-action d-flex align-items-center justify-content-between settlement-member-option"
                                     data-user-id="{{ $member->id }}"
@@ -1092,6 +1275,7 @@
                                     </span>
 
                                 </button>
+                                @endcan
 
                                 @endforeach
 
@@ -1137,6 +1321,7 @@
                             data-bs-dismiss="modal">
                             Cancel
                         </button>
+
 
                         <button type="button" class="btn btn-danger"
                             id="confirmRemoveMember">
@@ -1974,6 +2159,9 @@
             $.ajax({
                 url: deleteActivityUrl,
                 type: 'DELETE',
+                headers: {
+                    'Accept': 'application/json'
+                },
                 data: {
                     _token: '{{ csrf_token() }}'
                 },
@@ -1985,14 +2173,76 @@
                     reloadGroupDetails(response.redirect);
                 },
                 error: function(xhr) {
-                    // Controller must flash the error message in the session.
-                    loadFlashNotification();
+
+                    let message = 'Unable to delete this activity. Please try again.';
+
+                    if (xhr.status === 403) {
+                        message = 'You do not have permission to delete this activity.';
+                    } else if (xhr.status === 419) {
+                        message = 'Your session has expired. Please refresh the page.';
+                    } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                        message = xhr.responseJSON.message;
+                    }
+
+                    showAjaxErrorToast(message);
                 },
                 complete: function() {
                     button.prop('disabled', false).text('Delete');
                 }
             });
         });
+
+        function showAjaxErrorToast(message) {
+
+            $('.ajax-error-toast-container').remove();
+
+            const container = $('<div>', {
+                class: 'toast-container position-fixed top-0 end-0 p-3 ajax-error-toast-container',
+                css: {
+                    zIndex: 11000
+                }
+            });
+
+            const toast = $('<div>', {
+                class: 'toast align-items-center text-bg-danger border-0',
+                role: 'alert',
+                'aria-live': 'assertive',
+                'aria-atomic': 'true'
+            });
+
+            const content = $('<div>', {
+                class: 'd-flex'
+            });
+
+            const body = $('<div>', {
+                class: 'toast-body'
+            }).text(message);
+
+            const closeButton = $('<button>', {
+                type: 'button',
+                class: 'btn-close btn-close-white me-2 m-auto',
+                'data-bs-dismiss': 'toast',
+                'aria-label': 'Close'
+            });
+
+            content.append(body, closeButton);
+            toast.append(content);
+            container.append(toast);
+
+            $('body').append(container);
+
+            const toastInstance = new bootstrap.Toast(toast[0], {
+                delay: 4000
+            });
+
+            toastInstance.show();
+
+            toast[0].addEventListener('hidden.bs.toast', function() {
+                container.remove();
+            }, {
+                once: true
+            });
+        }
 
 
 

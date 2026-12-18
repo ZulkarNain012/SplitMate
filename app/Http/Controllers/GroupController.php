@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreGroupRequest;
 use App\Interfaces\GroupServiceInterface;
+use App\Models\Group;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -16,13 +18,23 @@ class GroupController extends Controller
         $this->groupService = $groupService;
     }
 
+    /**
+     * Show create group form.
+     */
     public function create()
     {
+        $this->authorize('create', Group::class);
+
         return view('groups.partials.create-form');
     }
 
+    /**
+     * Store a new group.
+     */
     public function store(StoreGroupRequest $request)
     {
+        $this->authorize('create', Group::class);
+
         $this->groupService->createGroup(
             $request->validated()
         );
@@ -38,9 +50,14 @@ class GroupController extends Controller
         ]);
     }
 
+    /**
+     * Show group details.
+     */
     public function show(int $id)
     {
         $group = $this->groupService->getGroupById($id);
+
+        $this->authorize('view', $group);
 
         $expenseSummaries = [];
 
@@ -49,7 +66,6 @@ class GroupController extends Controller
                 $this->groupService->getExpenseSummary($expense);
         }
 
-        // Get group balances
         $groupBalances = $this->groupService->getGroupBalances($id);
 
         return view('groups.partials.details', compact(
@@ -59,8 +75,15 @@ class GroupController extends Controller
         ));
     }
 
+    /**
+     * Add member to group.
+     */
     public function addMember(Request $request, int $id)
     {
+        $group = $this->groupService->getGroupById($id);
+
+        $this->authorize('addMember', $group);
+
         try {
             $request->validate([
                 'email' => ['required', 'email'],
@@ -77,7 +100,6 @@ class GroupController extends Controller
                 'success' => true,
                 'redirect' => route('groups.show', $id),
             ]);
-
         } catch (ValidationException $e) {
 
             $request->session()->flash(
@@ -92,8 +114,19 @@ class GroupController extends Controller
         }
     }
 
+    /**
+     * Remove member from group.
+     */
     public function removeMember(Request $request, int $groupId, int $userId)
     {
+        $group = $this->groupService->getGroupById($groupId);
+
+        $member = $group->users()
+            ->whereKey($userId)
+            ->firstOrFail();
+
+        $this->authorize('removeMember', [$group, $member]);
+
         try {
             $this->groupService->removeMember($groupId, $userId);
 
@@ -106,7 +139,6 @@ class GroupController extends Controller
                 'success' => true,
                 'redirect' => route('groups.show', $groupId)
             ]);
-
         } catch (ValidationException $e) {
 
             return response()->json([
@@ -116,8 +148,15 @@ class GroupController extends Controller
         }
     }
 
+    /**
+     * Delete group.
+     */
     public function destroy(Request $request, int $id)
     {
+        $group = $this->groupService->getGroupById($id);
+
+        $this->authorize('delete', $group);
+
         try {
             $this->groupService->deleteGroup($id);
 
@@ -130,7 +169,6 @@ class GroupController extends Controller
                 'success' => true,
                 'redirect' => route('dashboard')
             ]);
-
         } catch (ValidationException $e) {
 
             return response()->json([

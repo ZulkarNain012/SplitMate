@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreExpenseRequest;
 use App\Interfaces\ExpenseServiceInterface;
+use App\Models\Expense;
 use App\Models\Group;
-use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
@@ -19,11 +19,9 @@ class ExpenseController extends Controller
     // Show Add Expense Form
     public function create(int $groupId)
     {
-        $group = auth()->user()
-            ->groups()
-            ->with('users')
-            ->where('groups.id', $groupId)
-            ->firstOrFail();
+        $group = Group::with('users')->findOrFail($groupId);
+
+        $this->authorize('create', [Expense::class, $group]);
 
         return view('expenses.partials.create', compact('group'));
     }
@@ -31,6 +29,10 @@ class ExpenseController extends Controller
     // Store Expense
     public function store(StoreExpenseRequest $request, int $groupId)
     {
+        $group = Group::findOrFail($groupId);
+
+        $this->authorize('create', [Expense::class, $group]);
+
         $data = $request->validated();
 
         // Ensure submitted group ID matches route group ID
@@ -50,9 +52,14 @@ class ExpenseController extends Controller
         ], 201);
     }
 
-        // Delete Expense
+    // Delete Expense
     public function destroy(int $groupId, int $expenseId)
     {
+        $expense = Expense::where('group_id', $groupId)
+            ->findOrFail($expenseId);
+
+        $this->authorize('delete', $expense);
+
         $this->expenseService->deleteExpense($groupId, $expenseId);
 
         return response()->json([
